@@ -1,0 +1,36 @@
+{
+  "modelo": "lightgbm",
+  "n_trials": 100,
+  "melhores_params": {
+    "n_estimators": 195,
+    "learning_rate": 0.0586928665505777,
+    "num_leaves": 9,
+    "max_depth": 9,
+    "min_child_samples": 84,
+    "subsample": 0.8795032750286175,
+    "colsample_bytree": 0.7415404276148937,
+    "reg_alpha": 0.7877225733970872,
+    "reg_lambda": 0.03973694125731239,
+    "class_weight": null
+  },
+  "cv_f1_macro_media": 0.7737073325599452,
+  "cv_f1_macro_std": 0.011982838074202614,
+  "teste": {
+    "f1_macro": 0.778683683063158,
+    "accuracy": 0.7975,
+    "balanced_accuracy": 0.77924228705547,
+    "precision_macro": 0.7791246589547183,
+    "recall_macro": 0.77924228705547
+  },
+  "baseline": {
+    "cv_f1_macro_media": 0.7642523961556404,
+    "cv_f1_macro_std": 0.014294326933546852,
+    "teste": {
+      "f1_macro": 0.7693139068816591,
+      "accuracy": 0.788125,
+      "balanced_accuracy": 0.7700683865143678,
+      "precision_macro": 0.76909650199563,
+      "recall_macro": 0.7700683865143678
+    }
+  }
+}
