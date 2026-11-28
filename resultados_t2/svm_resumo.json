@@ -3,7 +3,7 @@
   "n_trials": 100,
   "melhores_params": {
     "C": 187.1450637900087,
-    "gamma": 0.0007319743889128395,
+    "gamma": 0.0007319743889128408,
     "class_weight": null
   },
   "cv_f1_macro_media": 0.7749800540852992,

@@ -1,0 +1,29 @@
+{
+  "modelo": "regressao_logistica",
+  "n_trials": 100,
+  "melhores_params": {
+    "C": 58.977538394796326,
+    "l1_ratio": 0.5215104558815445,
+    "class_weight": null
+  },
+  "cv_f1_macro_media": 0.7722342332212052,
+  "cv_f1_macro_std": 0.008228077627870999,
+  "teste": {
+    "f1_macro": 0.7735695792138132,
+    "accuracy": 0.7925,
+    "balanced_accuracy": 0.7747185126507501,
+    "precision_macro": 0.7732015179899162,
+    "recall_macro": 0.7747185126507501
+  },
+  "baseline": {
+    "cv_f1_macro_media": 0.769904937611788,
+    "cv_f1_macro_std": 0.008931032129930709,
+    "teste": {
+      "f1_macro": 0.7723907292591041,
+      "accuracy": 0.79125,
+      "balanced_accuracy": 0.7732111493556177,
+      "precision_macro": 0.7725736703376423,
+      "recall_macro": 0.7732111493556177
+    }
+  }
+}
