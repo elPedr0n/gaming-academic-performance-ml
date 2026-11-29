@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conceito Acadêmico ML</title>
+<!--
+  Apresentação T1 + T2 (INF01017). Arquivo único, funciona offline.
+  Abra no navegador a partir desta pasta (as figuras usam caminhos relativos:
+  ./figs/ e ../eda/figs/).
+
+  Teclas: ← → / espaço / PageUp PageDown  navegar · Home/End  início/fim
+          N  mostrar/ocultar notas do apresentador · F  tela cheia
+          G  índice de slides · P  (ou Ctrl+P) imprimir/salvar PDF, 1 slide por página
+
+  Como editar:
+  - Cada slide é um <section class="slide" data-secao="..."> dentro de #deck.
+  - data-secao define a etiqueta do rodapé e a cor da seção (intro, eda, t1, t2, fim).
+  - As notas de fala ficam em <aside class="notas"> dentro de cada slide.
+  - Blocos com class="pendente" marcam conteúdo que ainda falta (ex.: dados do PDF do T1).
+-->
+<style>
+:root {
+  --bg: #f4f2ee;
+  --palco: #fdfcfa;
+  --tinta: #1d1f24;
+  --tinta-2: #4a4f59;
+  --tinta-3: #7b808a;
+  --linha: #e2ded6;
+  --realce: #2563c9;
+  --realce-suave: #e5edfa;
+  --bom: #1f8a5b;
+  --ruim: #b8442f;
+  --intro: #2563c9;
+  --eda: #0f8b8d;
+  --t1: #c46a1a;
+  --t2: #7a4fc4;
+  --fim: #2a2d34;
+  --raio: 10px;
+  --fonte: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #16171a; }
+}
+:root[data-theme="dark"] { --bg: #16171a; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--tinta);
+  font-family: var(--fonte);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Palco fixo 1280×720, escalado para caber na janela */
+#deck {
+  position: absolute;
+  width: 1280px; height: 720px;
+  left: 50%; top: 50%;
+  transform-origin: 0 0;
+}
+.slide {
+  position: absolute; inset: 0;
+  background: var(--palco);
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.12);
+  padding: 56px 72px 64px;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  --cor: var(--realce);
+}
+.slide.ativo { display: flex; animation: entra .28s cubic-bezier(.2,.7,.2,1); }
+@keyframes entra { from { transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slide.ativo { animation: none; } }
+
+.slide[data-secao="intro"] { --cor: var(--intro); }
+.slide[data-secao="eda"]   { --cor: var(--eda); }
+.slide[data-secao="t1"]    { --cor: var(--t1); }
+.slide[data-secao="t2"]    { --cor: var(--t2); }
+.slide[data-secao="fim"]   { --cor: var(--fim); }
+
+/* faixa de cor no topo */
+.slide::before {
+  content: ""; position: absolute; left: 0; top: 0; right: 0; height: 6px;
+  background: var(--cor);
+}
+/* rodapé: seção + número */
+.slide::after {
+  content: attr(data-rotulo);
+  position: absolute; left: 72px; bottom: 24px;
+  font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--tinta-3);
+}
+.num {
+  position: absolute; right: 72px; bottom: 22px;
+  font-size: 13px; color: var(--tinta-3); font-variant-numeric: tabular-nums;
+}
+
+/* Tipografia */
+.kicker {
+  font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--cor); margin: 0 0 8px;
+}
+h1 { font-size: 52px; line-height: 1.08; margin: 0; letter-spacing: -.02em; font-weight: 750; }
+h2 { font-size: 36px; line-height: 1.15; margin: 0 0 24px; letter-spacing: -.015em; font-weight: 700; }
+h3 { font-size: 20px; margin: 0 0 10px; font-weight: 650; }
+p, li { font-size: 21px; line-height: 1.45; color: var(--tinta-2); }
+p { margin: 0 0 14px; }
+ul { margin: 0; padding-left: 22px; }
+li { margin: 0 0 10px; }
+li::marker { color: var(--cor); }
+strong { color: var(--tinta); font-weight: 650; }
+code { font-family: var(--mono); font-size: .86em; background: #efece6; padding: 1px 6px; border-radius: 4px; color: var(--tinta); }
+.peq, .peq li, .peq p { font-size: 17px; }
+.mudo { color: var(--tinta-3); }
+
+/* Layouts */
+.corpo { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; flex: 1; min-height: 0; align-items: start; }
+.cols.l60 { grid-template-columns: 1.5fr 1fr; }
+.cols.l40 { grid-template-columns: 1fr 1.5fr; }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.centro { align-items: center; }
+
+/* Figuras */
+figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+figure img { width: 100%; height: auto; max-height: 470px; object-fit: contain; border-radius: 6px; }
+figure.alta img { max-height: 520px; }
+figcaption { font-size: 14px; color: var(--tinta-3); margin-top: 8px; }
+
+/* Cartões e números grandes */
+.cartao {
+  border: 1px solid var(--linha); border-radius: var(--raio);
+  padding: 20px 22px; background: #fff;
+}
+.cartao h3 { color: var(--cor); }
+.cartao p, .cartao li { font-size: 17px; }
+.cartao.destaque { border-color: var(--cor); box-shadow: inset 4px 0 0 var(--cor); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
+.stat { border-top: 2px solid var(--cor); padding-top: 10px; }
+.stat b { display: block; font-size: 40px; font-weight: 720; letter-spacing: -.02em; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 15px; color: var(--tinta-3); }
+
+/* Tabelas */
+table { border-collapse: collapse; width: 100%; font-size: 17px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--linha); color: var(--tinta-2); }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--tinta-3); font-weight: 600; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tr.top td { color: var(--tinta); font-weight: 600; background: var(--realce-suave); }
+tr.top td:first-child { box-shadow: inset 3px 0 0 var(--cor); }
+.sobe { color: var(--bom); font-weight: 600; }
+.desce { color: var(--ruim); font-weight: 600; }
+
+/* Barras simples (HTML puro) */
+.barras { display: grid; gap: 9px; }
+.barra { display: grid; grid-template-columns: 190px 1fr 64px; align-items: center; gap: 12px; font-size: 16px; color: var(--tinta-2); }
+.barra .trilho { height: 16px; background: #efece6; border-radius: 3px; overflow: hidden; }
+.barra .fill { height: 100%; background: #b9bec8; border-radius: 3px; }
+.barra.top .fill { background: var(--cor); }
+.barra .v { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Pendências (ex.: completar com o PDF do T1) */
+.pendente {
+  border: 2px dashed #d9a441; background: #fff8e8; border-radius: var(--raio);
+  padding: 14px 18px; color: #7a5a12; font-size: 16px;
+}
+.pendente::before { content: "A COMPLETAR · "; font-weight: 700; letter-spacing: .05em; }
+
+/* Capa e divisórias de seção */
+.capa { justify-content: center; }
+.capa h1 { font-size: 58px; max-width: 980px; }
+.capa .sub { font-size: 24px; color: var(--tinta-2); margin-top: 18px; max-width: 900px; }
+.capa .nomes { margin-top: 48px; display: flex; gap: 36px; flex-wrap: wrap; }
+.capa .nomes div { font-size: 18px; color: var(--tinta); }
+.capa .nomes small { display: block; color: var(--tinta-3); font-size: 14px; }
+.divisoria { justify-content: center; background: var(--cor); }
+.divisoria::before { display: none; }
+.divisoria::after, .divisoria .num { color: rgba(255,255,255,.7); }
+.divisoria .kicker { color: rgba(255,255,255,.75); }
+.divisoria h1 { color: #fff; font-size: 64px; }
+.divisoria p { color: rgba(255,255,255,.88); font-size: 22px; margin-top: 18px; max-width: 820px; }
+.divisoria .quem { margin-top: 40px; font-size: 18px; color: #fff; border-top: 1px solid rgba(255,255,255,.35); padding-top: 14px; display: inline-block; }
+
+/* Roteiro */
+.roteiro { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 12px; }
+.roteiro .cartao { border-top: 4px solid var(--c); }
+.roteiro .cartao h3 { color: var(--c); }
+.roteiro .quem { font-size: 15px; color: var(--tinta-3); margin-top: 12px; }
+
+/* Notas do apresentador */
+.notas {
+  display: none;
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: 46%; overflow: auto;
+  background: rgba(29,31,36,.96); color: #e9e9ec;
+  padding: 18px 72px 48px; font-size: 17px; line-height: 1.5;
+  border-top: 3px solid var(--cor);
+}
+.notas::before { content: "Notas do apresentador"; display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #9aa0ab; margin-bottom: 6px; }
+.notas ul { padding-left: 20px; }
+.notas li { color: #e9e9ec; font-size: 17px; margin-bottom: 4px; }
+body.mostrar-notas .notas { display: block; }
+
+/* Índice (tecla G) */
+#indice {
+  display: none; position: fixed; inset: 0; z-index: 10;
+  background: rgba(20,21,24,.92); overflow: auto; padding: 40px;
+}
+#indice.aberto { display: block; }
+#indice ol { list-style: none; margin: 0 auto; padding: 0; max-width: 1100px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+#indice button {
+  width: 100%; text-align: left; cursor: pointer; font: inherit;
+  background: #23252b; color: #e9e9ec; border: 1px solid #343741; border-left: 4px solid var(--c);
+  border-radius: 8px; padding: 12px 14px; font-size: 15px;
+}
+#indice button:hover, #indice button:focus-visible { background: #2d3038; outline: none; }
+#indice button small { display: block; color: #9aa0ab; font-size: 12px; margin-bottom: 3px; }
+
+/* Barra de progresso + dica */
+#progresso { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--realce); transition: width .25s ease; z-index: 5; }
+#dica {
+  position: fixed; right: 14px; bottom: 10px; font-size: 12px; color: #8d929b; z-index: 5;
+  transition: opacity .6s ease;
+}
+
+/* Impressão: um slide por página (salvar como PDF) */
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: #fff; }
+  #deck { position: static; transform: none !important; width: auto; height: auto; }
+  .slide { display: flex !important; position: relative; width: 1280px; height: 720px; break-after: page; box-shadow: none; border-radius: 0; animation: none !important; }
+  .notas, #progresso, #dica, #indice { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Celular / janela estreita: slides empilhados e rolagem */
+@media (max-width: 700px) and (orientation: portrait) {
+  body { overflow: auto; }
+  #deck { position: static; transform: none !important; width: auto; height: auto; padding: 16px; }
+  .slide { display: flex !important; position: relative; height: auto; min-height: 0; margin-bottom: 16px; padding: 32px 16px 48px; }
+  .slide::after { left: 16px; } .num { right: 16px; }
+  .cols, .cols.l60, .cols.l40, .cols3, .roteiro, .stats { grid-template-columns: 1fr; }
+  h1, .capa h1, .divisoria h1 { font-size: 34px; } h2 { font-size: 26px; }
+  .barra { grid-template-columns: 110px 1fr 52px; }
+  table { font-size: 14px; } th, td { padding: 6px; }
+  #dica { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+<!-- ============================================================ -->
+<!-- CAPA E ROTEIRO                                               -->
+<!-- ============================================================ -->
+
+<section class="slide capa" data-secao="intro">
+  <p class="kicker">INF01017 · Aprendizado de Máquina · UFRGS</p>
+  <h1>Predição do conceito acadêmico a partir de hábitos de jogo, estudo e sono</h1>
+  <p class="sub">Trabalho prático: T1 (EDA e spot-checking) e T2 (otimização, comparação e interpretação)</p>
+  <div class="nomes">
+    <div>Pedro Henrique Moreira de Andrade Jacinto<small>00587135</small></div>
+    <div>Rayan Raddatz de Matos<small>00584919</small></div>
+    <div>João Pedro Brun<small>00584440</small></div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Apresentar o grupo e dizer em uma frase o objetivo: prever o conceito (A/B/C/D) de um aluno a partir dos hábitos dele.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="intro">
+  <p class="kicker">Roteiro</p>
+  <h2>Como a apresentação está dividida</h2>
+  <div class="roteiro">
+    <div class="cartao" style="--c: var(--eda)">
+      <h3>1 · Dataset, EDA e pré-processamento</h3>
+      <p class="peq">O problema, os dados, o que a análise exploratória revelou e as decisões de limpeza.</p>
+      <p class="quem">Apresenta: [nome]</p>
+    </div>
+    <div class="cartao" style="--c: var(--t1)">
+      <h3>2 · T1: spot-checking</h3>
+      <p class="peq">Protocolo de avaliação, 7 algoritmos com padrões do scikit-learn e os 3 mais promissores.</p>
+      <p class="quem">Apresenta: [nome]</p>
+    </div>
+    <div class="cartao" style="--c: var(--t2)">
+      <h3>3 · T2: otimização e melhor modelo</h3>
+      <p class="peq">Busca com Optuna, comparação no teste, escolha do modelo final, erros, interpretação e conclusões.</p>
+      <p class="quem">Apresenta: [nome]</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Trocar os [nome] pelo integrante de cada parte.</li>
+      <li>Tempo sugerido: ~1/3 para cada parte; a parte 3 é a mais densa.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- PARTE 1 · DATASET, EDA E PRÉ-PROCESSAMENTO                   -->
+<!-- ============================================================ -->
+
+<section class="slide divisoria" data-secao="eda">
+  <p class="kicker">Parte 1</p>
+  <h1>Dataset, EDA e pré-processamento</h1>
+  <p>O que temos nos dados e o que precisamos arrumar antes de modelar.</p>
+  <span class="quem">[nome do apresentador]</span>
+</section>
+
+<section class="slide" data-secao="eda">
+  <p class="kicker">O problema</p>
+  <h2>8000 estudantes, 12 atributos de hábitos, 1 conceito para prever</h2>
+  <div class="stats">
+    <div class="stat"><b>8000</b><span>instâncias, sem faltantes nem duplicadas</span></div>
+    <div class="stat"><b>12</b><span>atributos de entrada (16 colunas após codificar)</span></div>
+    <div class="stat"><b>4</b><span>classes: A, B, C, D</span></div>
+    <div class="stat"><b>F1 macro</b><span>métrica principal</span></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Atributos</h3>
+      <ul class="peq">
+        <li><strong>Hábitos:</strong> <code>gaming_hours</code>, <code>study_hours</code>, <code>sleep_hours</code>, <code>attendance</code>, <code>social_activity</code>, <code>device_usage</code></li>
+        <li><strong>Medidas:</strong> <code>addiction_score</code>, <code>reaction_time_ms</code>, <code>stress_level</code> (Low/Medium/High)</li>
+        <li><strong>Perfil:</strong> <code>age</code>, <code>gender</code>, <code>gaming_genre</code></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Alvo: conceito UFRGS a partir de <code>grades</code></h3>
+      <table>
+        <tr><th>Conceito</th><th>Nota</th><th class="n">Alunos</th><th class="n">%</th></tr>
+        <tr><td>A</td><td>≥ 90</td><td class="n">1375</td><td class="n">17,2</td></tr>
+        <tr><td>B</td><td>75 – 90</td><td class="n">1690</td><td class="n">21,1</td></tr>
+        <tr><td>C</td><td>60 – 75</td><td class="n">1804</td><td class="n">22,6</td></tr>
+        <tr><td>D</td><td>&lt; 60</td><td class="n">3131</td><td class="n">39,1</td></tr>
+      </table>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Dataset "Gaming vs Academic Performance" (Kaggle, aiexplorer77, licença MIT). É sintético: o autor gerou com NumPy e Pandas (descobrimos tarde), o que limita a generalização para estudantes reais.</li>
+      <li>14 colunas no original: <code>student_id</code> + 12 atributos + <code>grades</code>; id e nota saem de X.</li>
+      <li>Por que classificação e não regressão: na prática interessa a faixa de desempenho, e os cortes também reduzem o efeito do ruído na nota (ex.: notas acima de 100).</li>
+      <li>F1 macro: dá o mesmo peso a cada conceito; a acurácia favoreceria a classe D.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="eda">
+  <p class="kicker">EDA · alvo</p>
+  <h2>D é a maior classe porque cobre a faixa mais larga de notas</h2>
+  <div class="cols l60">
+    <figure>
+      <img src="../eda/figs/02_notas_e_cortes.png" alt="Histograma das notas com os cortes 60, 75 e 90 e um pico de 573 notas iguais a 100">
+      <figcaption>Nota original (limitada a [0, 100]) e os cortes dos conceitos.</figcaption>
+    </figure>
+    <div>
+      <ul class="peq">
+        <li>D cobre <strong>60 pontos</strong> (0–60); B e C só <strong>15 pontos</strong> cada.</li>
+        <li>Desbalanceamento <strong>leve</strong>: D é 2,3× maior que A, e nenhuma classe tem menos de 15%.</li>
+        <li><strong>573 notas = 100</strong> (134 eram &gt; 100): 41,7% dos A estão no teto da escala.</li>
+        <li>Prever sempre D daria 39% de acurácia, mas F1 macro de 0,14.</li>
+      </ul>
+      <p class="peq" style="margin-top:14px"><strong>Decisão:</strong> CV estratificada + F1 macro, <strong>sem reamostragem</strong>.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Explicar o pico em 100: o clip das notas acima de 100 não muda nenhum conceito (já seriam A).</li>
+      <li>Reamostragem (SMOTE etc.) não se justifica com desbalanceamento leve; no T2 testamos <code>class_weight='balanced'</code> e ele não ajudou em nenhum modelo.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="eda">
+  <p class="kicker">EDA · atributos</p>
+  <h2>Poucos atributos carregam quase toda a informação</h2>
+  <div class="cols l60">
+    <figure>
+      <img src="../eda/figs/08_informacao_mutua.png" alt="Informação mútua de cada atributo com o conceito: study_hours muito acima, depois gaming_hours, stress_level e o bloco de atributos ligados ao jogo; age, gender, gaming_genre e social_activity em zero">
+      <figcaption>Informação mútua de cada atributo com o conceito.</figcaption>
+    </figure>
+    <div>
+      <ul class="peq">
+        <li><strong>Estudo (+0,73)</strong> e <strong>jogo (−0,56)</strong> são os fatores mais ligados à nota (Pearson).</li>
+        <li><strong>Bloco redundante:</strong> <code>addiction_score</code>, <code>device_usage</code> e <code>reaction_time_ms</code> acompanham <code>gaming_hours</code> (|r| de 0,79 a 0,94).</li>
+        <li><strong>Irrelevantes:</strong> <code>age</code>, <code>gender</code>, <code>gaming_genre</code>, <code>social_activity</code>.</li>
+        <li>Relação <strong>quase linear</strong>: uma regressão linear explica ~91% da variação da nota.</li>
+        <li>Escalas muito diferentes (0–5 até 183–348 ms) → precisa normalizar para modelos de distância/gradiente.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Esses achados vão reaparecer no T2: o melhor modelo é linear e ignora exatamente o bloco redundante e os irrelevantes.</li>
+      <li>Outras figuras disponíveis em <code>eda/figs/</code> (boxplots por conceito, correlação de Spearman, PCA/LDA) se quiserem trocar.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="eda">
+  <p class="kicker">Pré-processamento</p>
+  <h2>Cada decisão corrige um problema que a EDA mostrou</h2>
+  <table>
+    <tr><th>Etapa</th><th>O que fizemos</th><th>Por quê</th></tr>
+    <tr><td><code>student_id</code></td><td>Removido</td><td>Identificador, não é informação</td></tr>
+    <tr><td><code>grades</code></td><td>Limitada a [0, 100], vira <code>conceito</code> e sai de X</td><td>134 notas &gt; 100; mantê-la vazaria o alvo</td></tr>
+    <tr><td><code>addiction_score</code></td><td>Limitado a ≥ 0 (clip)</td><td>107 valores negativos (1,3%), impossíveis no domínio</td></tr>
+    <tr><td><code>stress_level</code></td><td>Ordinal: Low/Medium/High → 1/2/3</td><td>Há ordem natural entre os níveis</td></tr>
+    <tr><td><code>gender</code>, <code>gaming_genre</code></td><td>One-Hot</td><td>Categorias sem ordem</td></tr>
+    <tr><td>Escala</td><td><code>StandardScaler</code> dentro de um <code>Pipeline</code></td><td>Ajustado só nos folds de treino (sem vazamento); só para KNN, MLP, SVM e RL</td></tr>
+    <tr><td>Balanceamento</td><td>Nenhum</td><td>Desbalanceamento leve; estratificação + F1 macro bastam</td></tr>
+  </table>
+  <aside class="notas">
+    <ul>
+      <li>Por que clip e não remover os 107 negativos: 36% deles são A (contra 17% no geral), remover enviesaria a classe minoritária. Esses alunos quase não jogam (0,47 h/dia), então o "vício" real é ~0.</li>
+      <li>O clip e o One-Hot podem ser feitos antes da divisão porque não aprendem nada dos dados; o scaler aprende média/desvio, por isso fica no Pipeline.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- PARTE 2 · T1 SPOT-CHECKING                                   -->
+<!-- ============================================================ -->
+
+<section class="slide divisoria" data-secao="t1">
+  <p class="kicker">Parte 2</p>
+  <h1>T1: spot-checking</h1>
+  <p>Sete algoritmos com vieses indutivos diferentes, todos com hiperparâmetros padrão e avaliados nas mesmas partições.</p>
+  <span class="quem">[nome do apresentador]</span>
+</section>
+
+<section class="slide" data-secao="t1">
+  <p class="kicker">Protocolo</p>
+  <h2>Mesmas partições, mesmas métricas, nenhum ajuste</h2>
+  <div class="cols l40">
+    <div>
+      <h3>Avaliação</h3>
+      <ul class="peq">
+        <li><code>RepeatedStratifiedKFold</code>: <strong>5 folds × 10 repetições = 50 avaliações</strong> por modelo (80% treino, 20% validação em cada uma).</li>
+        <li>Semente fixa (<code>6767</code>): todos os modelos veem <strong>as mesmas 50 divisões</strong>, então dá para comparar <strong>fold a fold</strong>.</li>
+        <li>Critério: média ± desvio do <strong>F1 macro</strong> e boxplots; acurácia, acurácia balanceada, precisão e recall macro como apoio.</li>
+        <li><strong>Contra vazamento:</strong> <code>grades</code> fora de X; scaler no <code>Pipeline</code>, ajustado só no treino de cada fold.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>7 algoritmos, padrões do scikit-learn / LightGBM</h3>
+      <table class="peq">
+        <tr><th>Viés</th><th>Modelo</th><th>Configuração padrão</th></tr>
+        <tr><td>Linear</td><td>Regressão Logística</td><td><code>C=1</code>, L2, <code>lbfgs</code></td></tr>
+        <tr><td>Boosting de árvores</td><td>LightGBM</td><td>100 árvores, <code>lr=0,1</code>, 31 folhas</td></tr>
+        <tr><td>Margem máx. + kernel</td><td>SVM (RBF)</td><td><code>C=1</code>, <code>gamma='scale'</code></td></tr>
+        <tr><td>Bagging de árvores</td><td>Random Forest</td><td>100 árvores, sem limite de profundidade</td></tr>
+        <tr><td>Rede neural</td><td>MLP</td><td>1 camada de 100, ReLU, Adam, <code>max_iter=1000</code>*</td></tr>
+        <tr><td>Instâncias</td><td>KNN</td><td><code>k=5</code>, euclidiana</td></tr>
+        <tr><td>Probabilístico</td><td>Naive Bayes gaussiano</td><td><code>var_smoothing=1e-9</code></td></tr>
+      </table>
+      <p class="peq mudo" style="margin-top:8px">* única mudança: 200 → 1000 iterações só para o otimizador convergir, não é ajuste.</p>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Splits idênticos permitem comparar os modelos execução a execução, não só pela média.</li>
+      <li>No código, KNN, MLP, SVM e RL usam StandardScaler no Pipeline; Random Forest, LightGBM e Naive Bayes não dependem da escala e rodam sem ele. (O relatório do T1 diz que todos foram normalizados, mas o notebook não faz isso. Se perguntarem, vale o código.)</li>
+      <li>Não separamos teste no T1: o objetivo era só ranquear algoritmos. O teste aparece no T2.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="t1">
+  <p class="kicker">Resultados</p>
+  <h2>O modelo mais simples ficou em primeiro</h2>
+  <div class="cols">
+    <figure>
+      <img src="figs/t1_boxplot_f1.jpg" alt="Boxplot horizontal do F1 macro nas 50 avaliações, com os 3 selecionados em azul: Regressão Logística 0,773, LightGBM 0,766, SVM 0,758; depois Random Forest 0,756, MLP 0,751, KNN 0,629 e Naive Bayes 0,593">
+      <figcaption>F1 macro nas 50 avaliações; em azul, os 3 selecionados para o T2.</figcaption>
+    </figure>
+    <div>
+      <table>
+        <tr><th>Modelo</th><th class="n">F1 macro</th><th class="n">Acurácia</th><th class="n">s/fold</th></tr>
+        <tr class="top"><td>Regressão Logística</td><td class="n">0,773 ± 0,008</td><td class="n">0,793</td><td class="n">0,04</td></tr>
+        <tr class="top"><td>LightGBM</td><td class="n">0,766 ± 0,009</td><td class="n">0,786</td><td class="n">0,35</td></tr>
+        <tr class="top"><td>SVM (RBF)</td><td class="n">0,758 ± 0,010</td><td class="n">0,779</td><td class="n">0,46</td></tr>
+        <tr><td>Random Forest</td><td class="n">0,756 ± 0,011</td><td class="n">0,777</td><td class="n">0,76</td></tr>
+        <tr><td>MLP</td><td class="n">0,751 ± 0,010</td><td class="n">0,773</td><td class="n">5,81</td></tr>
+        <tr><td>KNN</td><td class="n">0,629 ± 0,010</td><td class="n">0,659</td><td class="n">—</td></tr>
+        <tr><td>Naive Bayes</td><td class="n">0,593 ± 0,013</td><td class="n">0,622</td><td class="n">—</td></tr>
+      </table>
+      <p class="peq mudo" style="margin-top:10px">Média ± desvio padrão nas 50 avaliações; tempo de treino por fold.</p>
+      <ul class="peq" style="margin-top:8px">
+        <li>Os 5 primeiros ficam entre <strong>0,751 e 0,773</strong>: o linear não perdeu para nenhum modelo complexo.</li>
+        <li>A MLP foi <strong>mais de 100× mais lenta</strong> que a RL, sem ganho.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Os 5 primeiros estão a ~0,02 um do outro, perto do desvio padrão (~0,01).</li>
+      <li>KNN: todos os atributos pesam igual na distância, inclusive os pouco informativos. Naive Bayes: os atributos têm distribuição quase uniforme (não normal) e o bloco <code>device_usage</code>/<code>addiction_score</code>/<code>reaction_time_ms</code> depende de <code>gaming_hours</code>, o que viola as duas suposições.</li>
+      <li>Recall macro = acurácia balanceada (as duas são a média do recall por classe), por isso a tabela não repete.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="t1">
+  <p class="kicker">Escolha para o T2</p>
+  <h2>Os 3 mais promissores, com vieses diferentes</h2>
+  <div class="cols3">
+    <div class="cartao destaque">
+      <h3>1 · Regressão Logística</h3>
+      <p>Melhor F1 (0,773), a mais estável e a mais rápida. Indica que o problema é quase linear.</p>
+    </div>
+    <div class="cartao destaque">
+      <h3>2 · LightGBM</h3>
+      <p>Segundo melhor (0,766), viés de boosting de árvores e muitos hiperparâmetros para ajustar.</p>
+    </div>
+    <div class="cartao destaque">
+      <h3>3 · SVM (RBF)</h3>
+      <p>Empatada com o Random Forest, mas traz viés de kernel (RF e LightGBM são ambos ensembles de árvores). Depende muito de <code>C</code> e <code>gamma</code>.</p>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:26px">
+    <div>
+      <h3>Comparação fold a fold (50 divisões iguais)</h3>
+      <ul class="peq">
+        <li>RL vence o LightGBM em <strong>39/50</strong>, a SVM em 47 e o RF em 48.</li>
+        <li>LightGBM vence a SVM em 38 e o RF em 44.</li>
+        <li>SVM × RF: <strong>empate técnico</strong> (30 a 20, diferença média de 0,0016).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>O que os resultados dizem sobre os dados</h3>
+      <ul class="peq">
+        <li>Acerto de ~90% em D e ~80% em A, mas só <strong>65–70% em B e C</strong>; erros quase sempre entre vizinhos.</li>
+        <li>Os conceitos são faixas de uma nota contínua com ruído, não grupos separados.</li>
+        <li>Uma regressão linear explica ~91% da nota: fronteiras quase lineares favorecem a RL.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>A escolha do terceiro foi por diversidade de viés, não pelo número: SVM 0,758 contra RF 0,756 é empate, e levar RF + LightGBM seria levar dois ensembles de árvores.</li>
+      <li>O que planejávamos explorar no T2: regularização na RL; número de árvores, learning rate e folhas no LightGBM; <code>C</code> e <code>gamma</code> na SVM.</li>
+      <li>Limitação: as métricas não consideram a ordem dos conceitos (errar A por B pesa o mesmo que A por D).</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- PARTE 3 · T2 OTIMIZAÇÃO E MELHOR MODELO                      -->
+<!-- ============================================================ -->
+
+<section class="slide divisoria" data-secao="t2">
+  <p class="kicker">Parte 3</p>
+  <h1>T2: otimização e melhor modelo</h1>
+  <p>Ajustar os três escolhidos com o mesmo protocolo, compará-los num teste nunca visto e entender o vencedor.</p>
+  <span class="quem">[nome do apresentador]</span>
+</section>
+
+<section class="slide" data-secao="t2">
+  <p class="kicker">Protocolo comum</p>
+  <h2>O teste só é usado uma vez, depois de toda a busca</h2>
+  <div class="cols l40 centro">
+    <div class="barras" aria-label="Divisão dos dados">
+      <div class="cartao">
+        <h3>Treino · 80% (6400)</h3>
+        <p>Busca com <strong>CV estratificada de 5 folds</strong>. Cada configuração vale a média do F1 macro nos 5 folds.</p>
+      </div>
+      <div class="cartao destaque">
+        <h3>Teste · 20% (1600)</h3>
+        <p>Separado uma vez, estratificado. Avalia os 3 modelos finais <strong>nas mesmas instâncias</strong>.</p>
+      </div>
+    </div>
+    <div>
+      <ul class="peq">
+        <li><strong>Optuna com TPE</strong>, 100 tentativas por modelo, semente fixa. Usa as notas anteriores para propor valores nas regiões melhores; um grid cresceria exponencialmente.</li>
+        <li><strong>Baseline</strong>: o modelo padrão do T1 no mesmo CV e no mesmo teste, para medir o ganho real.</li>
+        <li>Melhor configuração → <strong>re-treino em todo o treino</strong> → <strong>uma</strong> avaliação no teste.</li>
+        <li>Holdout + CV em vez de CV aninhada: todos comparados nas mesmas 1600 instâncias (matrizes, ROC, erros) e custo viável para a SVM.</li>
+        <li>Sem <em>early stopping</em> no LightGBM: escolheria <code>n_estimators</code> no mesmo fold que dá a nota.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Mesmo protocolo para os três: mesma divisão, mesmos folds, mesma métrica, mesmo orçamento de busca. Sem isso a comparação no teste não vale.</li>
+      <li>1600 instâncias de teste é estável porque o T1 mostrou desvio ~0,01 entre execuções.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="t2">
+  <p class="kicker">Otimização</p>
+  <h2>A busca ajudou pouco: os modelos já estavam perto do limite</h2>
+  <table>
+    <tr><th>Modelo</th><th>Principais hiperparâmetros encontrados</th><th class="n">F1 na CV<br><span style="text-transform:none">padrão → ajustado</span></th><th class="n">F1 no teste<br><span style="text-transform:none">padrão → ajustado</span></th></tr>
+    <tr><td>LightGBM</td><td class="peq">206 árvores, <code>lr</code> 0,09, <code>max_depth</code> 3, <code>min_child_samples</code> 66, <code>reg_lambda</code> 7,4</td><td class="n">0,764 → 0,775 <span class="sobe">+0,011</span></td><td class="n">0,769 → 0,778 <span class="sobe">+0,008</span></td></tr>
+    <tr><td>Regressão Logística</td><td class="peq"><code>C</code> ≈ 59 (padrão 1), <code>l1_ratio</code> 0,52, <code>saga</code></td><td class="n">0,770 → 0,772 <span class="sobe">+0,002</span></td><td class="n">0,772 → 0,774 <span class="sobe">+0,001</span></td></tr>
+    <tr><td>SVM (RBF)</td><td class="peq"><code>C</code> ≈ 187, <code>gamma</code> ≈ 0,0007 (85× menor que o padrão)</td><td class="n">0,757 → 0,775 <span class="sobe">+0,018</span></td><td class="n">0,759 → 0,770 <span class="sobe">+0,011</span></td></tr>
+  </table>
+  <div class="cols3" style="margin-top:26px">
+    <div class="cartao"><p><strong>Todos foram para o simples:</strong> árvores rasas no LightGBM, <code>gamma</code> baixíssimo (fronteira quase linear) na SVM, regularização quase desligada na RL.</p></div>
+    <div class="cartao"><p><strong><code>class_weight='balanced'</code> piorou</strong> nos três modelos: o desbalanceamento é leve demais para compensar.</p></div>
+    <div class="cartao"><p><strong>Sem overfitting na busca:</strong> o F1 no teste ficou próximo do F1 da CV em todos.</p></div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Ganhos do tamanho do desvio entre folds (~0,01). Quem mais ganhou foi a SVM, porque o <code>gamma='scale'</code> padrão criava curvaturas locais desnecessárias.</li>
+      <li>Na RL, o topo da busca é um platô: qualquer <code>C</code> alto dá o mesmo F1; o <code>l1_ratio</code> 0,52 não significa preferência por elastic-net.</li>
+      <li>Espaços de busca completos e justificativas de cada faixa estão no notebook (seções 1 a 3).</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="t2">
+  <p class="kicker">Comparação no teste</p>
+  <h2>Empate técnico entre os três</h2>
+  <div class="cols l60">
+    <figure>
+      <img src="figs/t2_ic_bootstrap.png" alt="Métricas no teste com intervalos de confiança de 95% por bootstrap para Regressão Logística, LightGBM e SVM; os intervalos se sobrepõem quase totalmente">
+      <figcaption>Valor no teste e IC de 95% por bootstrap (1000 reamostragens).</figcaption>
+    </figure>
+    <div>
+      <div class="barras" style="margin-bottom:22px">
+        <div class="barra top"><span>LightGBM</span><div class="trilho"><div class="fill" style="width:77.8%"></div></div><span class="v">0,778</span></div>
+        <div class="barra top"><span>Regressão Logística</span><div class="trilho"><div class="fill" style="width:77.4%"></div></div><span class="v">0,774</span></div>
+        <div class="barra top"><span>SVM (RBF)</span><div class="trilho"><div class="fill" style="width:77.0%"></div></div><span class="v">0,770</span></div>
+      </div>
+      <ul class="peq">
+        <li>ICs se sobrepõem quase por inteiro.</li>
+        <li><strong>Bootstrap pareado:</strong> o IC da diferença contém o zero em todos os pares (LightGBM − RL: +0,004, IC [−0,015; 0,022]).</li>
+        <li>ROC AUC macro entre 0,950 e 0,951; acurácia entre 0,789 e 0,796.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>As barras são o F1 macro no teste (escala de 0 a 1).</li>
+      <li>Bootstrap pareado: nas mesmas reamostragens, calculamos a diferença entre dois modelos; é mais justo porque os erros deles são correlacionados.</li>
+      <li>A RL empata ou vence o LightGBM em 33% das reamostragens.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="t2">
+  <p class="kicker">Melhor modelo</p>
+  <h2>Com desempenho igual, escolhemos a Regressão Logística</h2>
+  <div class="cols">
+    <div>
+      <ul class="peq">
+        <li><strong>Simplicidade:</strong> 68 parâmetros, contra 824 árvores no LightGBM e 3266 vetores de suporte na SVM.</li>
+        <li><strong>Coerência com a EDA:</strong> relação quase linear; os outros dois convergiram para fronteiras quase lineares (a SVM concorda com a RL em 97,9% das previsões).</li>
+        <li><strong>Estabilidade:</strong> menor desvio entre folds (0,008, contra 0,013 e 0,009).</li>
+        <li><strong>Custo:</strong> treina em 0,08 s, contra 0,27 s (LightGBM) e 1,61 s (SVM).</li>
+        <li><strong>Interpretabilidade:</strong> coeficientes dão direção e tamanho de cada efeito, sem métodos aproximados.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="cartao destaque">
+        <h3>Mas o LightGBM é melhor no conceito A</h3>
+        <p>F1 no A de <strong>0,848</strong>, contra 0,823 na RL (vence em 97% das reamostragens, IC ainda tocando o zero). Hipótese: as árvores capturam melhor o teto da escala, onde 42% dos A têm nota 100.</p>
+        <p><strong>Se acertar o A fosse a prioridade da aplicação, o LightGBM seria a escolha.</strong></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Critério principal continua sendo o F1 macro; como ele não separa os modelos, desempatamos por simplicidade, estabilidade, custo e interpretabilidade.</li>
+      <li>Fraquezas da RL: não representa efeitos não lineares (aqui parecem pequenos). LightGBM: hiperparâmetros instáveis entre execuções da busca. SVM: mais lenta e sem probabilidades nativas.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="t2">
+  <p class="kicker">Análise de erros</p>
+  <h2>Os erros estão nos alunos perto dos cortes, não no modelo</h2>
+  <figure style="margin-bottom:18px">
+    <img src="figs/t2_matrizes_confusao.png" style="max-height:250px" alt="Matrizes de confusão normalizadas por linha dos três modelos no teste; os erros ficam nas células vizinhas da diagonal, C tem o menor acerto (~0,64)">
+    <figcaption>Matrizes de confusão no teste, normalizadas por linha (RL, LightGBM, SVM).</figcaption>
+  </figure>
+  <div class="cols">
+    <ul class="peq">
+      <li><strong>98% dos erros</strong> são entre conceitos vizinhos, e nenhum A vira D. A ordem de dificuldade é a mesma nos 3 modelos: C &gt; B &gt; A &gt; D.</li>
+      <li>Alunos a <strong>menos de 5 pontos</strong> de um corte são 43% do teste e concentram <strong>74% dos erros</strong>. A menos de 2,5 pontos, a taxa de erro é 43%, quase um sorteio.</li>
+    </ul>
+    <ul class="peq">
+      <li>Nenhum aluno de B ou C está a mais de 7,5 pontos de um corte, por isso são os mais difíceis.</li>
+      <li><strong>Teto:</strong> a nota tem ~6 pontos de ruído que os atributos não explicam; um oráculo chega a F1 ~0,78, e os três modelos já estão nessa faixa.</li>
+    </ul>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Os C classificados como B parecem mesmo alunos B: estudam 6,5 h (B acertados: 7,1 h; C acertados: 5,2 h).</li>
+      <li>O modelo sabe quando está em dúvida: probabilidade média 0,67 nos erros contra 0,83 nos acertos.</li>
+      <li>Mensagem: mais tuning ou outro algoritmo não resolve; só atributos novos.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide" data-secao="t2">
+  <p class="kicker">Interpretação</p>
+  <h2>Quatro hábitos fazem todo o trabalho</h2>
+  <div class="cols">
+    <div>
+      <h3>Queda do F1 macro ao embaralhar o atributo</h3>
+      <div class="barras" style="margin-top:10px">
+        <div class="barra top"><span><code>study_hours</code></span><div class="trilho"><div class="fill" style="width:100%"></div></div><span class="v">0,430</span></div>
+        <div class="barra top"><span><code>gaming_hours</code></span><div class="trilho"><div class="fill" style="width:73.5%"></div></div><span class="v">0,316</span></div>
+        <div class="barra top"><span><code>sleep_hours</code></span><div class="trilho"><div class="fill" style="width:30.5%"></div></div><span class="v">0,131</span></div>
+        <div class="barra top"><span><code>attendance</code></span><div class="trilho"><div class="fill" style="width:15.6%"></div></div><span class="v">0,067</span></div>
+        <div class="barra"><span><code>stress_level</code></span><div class="trilho"><div class="fill" style="width:3%"></div></div><span class="v">0,013</span></div>
+        <div class="barra"><span>demais atributos</span><div class="trilho"><div class="fill" style="width:0%"></div></div><span class="v">≈ 0</span></div>
+      </div>
+      <p class="peq mudo" style="margin-top:12px">Importância por permutação no teste (30 repetições).</p>
+    </div>
+    <div>
+      <ul class="peq">
+        <li><strong>Direção esperada:</strong> mais estudo, sono e frequência → A; mais jogo → D.</li>
+        <li><strong>Sem os irrelevantes</strong> (<code>age</code>, <code>gender</code>, <code>gaming_genre</code>, <code>social_activity</code>) o F1 não muda (0,772 → 0,773).</li>
+        <li><strong>Inesperado 1:</strong> <code>addiction_score</code>, <code>device_usage</code> e <code>reaction_time_ms</code> correlacionam com a nota, mas pesam zero: são redundantes dado <code>gaming_hours</code>.</li>
+        <li><strong>Inesperado 2:</strong> "mais estresse, nota maior" na EDA é efeito indireto: quem estuda mais e joga menos é mais estressado.</li>
+        <li>Associações, não causas; e o dataset é sintético.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Coeficientes no contraste A contra D (por desvio padrão): study +13,6, gaming −9,4, sleep +4,7, attendance +2,9.</li>
+      <li>Em unidades originais: +1 h de estudo multiplica a chance de A contra D por ~200; +1 h de jogo divide por ~60. Valores grandes porque o modelo é quase sem regularização; olhar direção e ordem de grandeza.</li>
+      <li>Estresse sozinho explica 24,5% da nota; somado a estudo e jogo, só leva de 83,2% para 83,5%.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- CONCLUSÕES                                                   -->
+<!-- ============================================================ -->
+
+<section class="slide" data-secao="fim">
+  <p class="kicker">Conclusões</p>
+  <h2>O limite está nos dados, não no algoritmo</h2>
+  <div class="cols">
+    <div>
+      <ul class="peq">
+        <li>O problema é <strong>quase linear</strong>: a Regressão Logística venceu o T1 e empatou no topo do T2.</li>
+        <li>A otimização rendeu <strong>no máximo +0,01</strong> de F1 no teste; todos os modelos foram para configurações simples.</li>
+        <li>Os três finalistas empatam (F1 0,770–0,778), e escolhemos a <strong>RL</strong> por ser mais simples, estável, barata e interpretável.</li>
+        <li>Os erros vêm de alunos <strong>perto dos cortes</strong> de 60/75/90; o teto estimado é F1 ~0,78.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="cartao">
+        <h3>Limitações e próximos passos</h3>
+        <ul>
+          <li>Dataset sintético: os coeficientes refletem o gerador dos dados.</li>
+          <li>Prever a nota com um regressor e depois aplicar os cortes chegou a F1 0,782 na CV (não testado no teste).</li>
+          <li>Ganho real exigiria <strong>atributos novos</strong>, não modelos mais complexos.</li>
+          <li>Usar a probabilidade prevista para sinalizar alunos perto de um corte.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">
+    <ul>
+      <li>Fechar retomando a pergunta inicial: dá para prever o conceito com ~79% de acurácia, e quase todo erro é entre conceitos vizinhos.</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="slide capa" data-secao="fim">
+  <p class="kicker">Obrigado</p>
+  <h1>Perguntas?</h1>
+  <p class="sub">Código, notebooks e resultados: github.com/elPedr0n/gaming-academic-performance-ml</p>
+</section>
+
+</div>
+
+<nav id="indice" aria-label="Índice de slides"><ol></ol></nav>
+<div id="progresso"></div>
+<div id="dica">← → navegar · N notas · G índice · F tela cheia</div>
+
+<script>
+(function () {
+  const deck = document.getElementById('deck');
+  const slides = Array.from(deck.querySelectorAll('.slide'));
+  const rotulos = { intro: 'Introdução', eda: 'Parte 1 · Dataset e EDA', t1: 'Parte 2 · T1 spot-checking', t2: 'Parte 3 · T2 otimização', fim: 'Conclusões' };
+  const cores = { intro: 'var(--intro)', eda: 'var(--eda)', t1: 'var(--t1)', t2: 'var(--t2)', fim: 'var(--fim)' };
+  const total = slides.length;
+  let atual = 0;
+
+  // numeração e rótulos
+  slides.forEach((s, i) => {
+    s.setAttribute('data-rotulo', rotulos[s.dataset.secao] || '');
+    const n = document.createElement('span');
+    n.className = 'num';
+    n.textContent = (i + 1) + ' / ' + total;
+    s.appendChild(n);
+  });
+
+  // índice (tecla G)
+  const indice = document.getElementById('indice');
+  const lista = indice.querySelector('ol');
+  slides.forEach((s, i) => {
+    const titulo = (s.querySelector('h2, h1') || {}).textContent || ('Slide ' + (i + 1));
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.style.setProperty('--c', cores[s.dataset.secao] || 'var(--realce)');
+    b.innerHTML = '<small>' + (i + 1) + ' · ' + (rotulos[s.dataset.secao] || '') + '</small>';
+    b.appendChild(document.createTextNode(titulo.trim()));
+    b.addEventListener('click', () => { ir(i); alternarIndice(false); });
+    li.appendChild(b); lista.appendChild(li);
+  });
+  function alternarIndice(forcar) {
+    const abrir = forcar === undefined ? !indice.classList.contains('aberto') : forcar;
+    indice.classList.toggle('aberto', abrir);
+    if (abrir) lista.querySelectorAll('button')[atual].focus();
+  }
+
+  function ir(i) {
+    atual = Math.max(0, Math.min(total - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('ativo', k === atual));
+    document.getElementById('progresso').style.width = ((atual + 1) / total * 100) + '%';
+    try { history.replaceState(null, '', '#' + (atual + 1)); } catch (e) {}
+  }
+
+  function escalar() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const k = Math.min(w / 1280, h / 720) * 0.96;
+    deck.style.transform = 'scale(' + k + ') translate(-50%, -50%)';
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (indice.classList.contains('aberto')) {
+      if (k === 'Escape' || k === 'g' || k === 'G') { alternarIndice(false); e.preventDefault(); }
+      return;
+    }
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { ir(atual + 1); e.preventDefault(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { ir(atual - 1); e.preventDefault(); }
+    else if (k === 'Home') ir(0);
+    else if (k === 'End') ir(total - 1);
+    else if (k === 'n' || k === 'N') document.body.classList.toggle('mostrar-notas');
+    else if (k === 'g' || k === 'G') alternarIndice(true);
+    else if (k === 'p' || k === 'P') window.print();
+    else if (k === 'f' || k === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+
+  // clique: metade direita avança, esquerda volta
+  deck.addEventListener('click', (e) => {
+    if (e.target.closest('a, button, .notas')) return;
+    const r = deck.getBoundingClientRect();
+    ir(e.clientX > r.left + r.width / 2 ? atual + 1 : atual - 1);
+  });
+
+  // some com a dica depois de alguns segundos
+  setTimeout(() => { const d = document.getElementById('dica'); if (d) d.style.opacity = '0'; }, 6000);
+
+  window.addEventListener('resize', escalar);
+  escalar();
+  const inicial = parseInt((location.hash || '').slice(1), 10);
+  ir(isNaN(inicial) ? 0 : inicial - 1);
+})();
+</script>
+</body>
+</html>
