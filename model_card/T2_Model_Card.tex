@@ -63,7 +63,7 @@ João Pedro Brun & 00584440 \\
 \textbf{Fora do escopo:} avaliar, selecionar ou intervir sobre estudantes reais, já que os dados são sintéticos; substituir a avaliação de um professor; prever a nota numérica; tirar conclusões causais (por exemplo, ``jogar menos causa notas melhores'').
 
 \section{3. Factors}
-\textbf{Relevantes:} gênero e idade (demográficos), gênero de jogo (comportamental, sem relação esperada com a nota) e a \emph{distância da nota ao corte} mais próximo, que é o fator que mais muda o desempenho.
+\textbf{Relevantes:} gênero e idade (demográficos), gênero de jogo (comportamental, sem relação esperada com a nota) e a \emph{distância da nota ao corte} mais próximo (60, 75 ou 90), que é o fator que mais muda o desempenho. Esse último fator é calculado com a nota verdadeira e serve \emph{só para analisar os erros}: não é atributo do modelo (seria vazamento do alvo) e não pode ser medido antes da previsão. Na prática, o sinal observável equivalente é a probabilidade prevista (seção 9): probabilidades baixas indicam alunos provavelmente perto de um corte.
 \textbf{Avaliados:} conceito; gênero (Female, Male, Other); faixa etária (16--18, 19--21, 22--24); gênero de jogo (Casual, FPS, RPG); cruzamento gênero $\times$ idade; distância ao corte. Raça, renda e instituição não existem no dataset e não puderam ser avaliadas.
 
 \section{4. Metrics}
