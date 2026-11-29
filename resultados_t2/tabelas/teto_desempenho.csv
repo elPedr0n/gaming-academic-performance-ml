@@ -1,0 +1,3 @@
+,R² no teste,desvio do resíduo (pontos),% do teste a menos de 1 desvio de um corte,F1 macro do oráculo (média),F1 macro do oráculo (dp)
+Regressão linear,0.9080279984887771,6.645511397658887,0.578125,0.7527998540922204,0.010311497269324257
+LightGBM (regressão),0.9311282123945515,5.6353966769941675,0.485,0.7773463551382704,0.00901453125318872
