@@ -163,6 +163,17 @@ tr.top td:first-child { box-shadow: inset 3px 0 0 var(--cor); }
 .barra.top .fill { background: var(--cor); }
 .barra .v { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* Fluxo de etapas (protocolo do T2) */
+.fluxo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.fluxo li { position: relative; margin: 0; border: 1px solid var(--linha); border-top: 3px solid var(--cor); border-radius: var(--raio); background: #fff; padding: 14px 16px; }
+.fluxo li b { display: block; font-size: 17px; color: var(--tinta); margin-bottom: 4px; }
+.fluxo li span { display: block; font-size: 15px; line-height: 1.4; color: var(--tinta-2); }
+.fluxo li + li::before { content: "→"; position: absolute; left: -13px; top: 50%; transform: translate(-50%, -50%); color: var(--cor); font-weight: 700; font-size: 18px; }
+.grade2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grade2 .cartao { padding: 14px 16px; }
+.grade2 .cartao h3 { margin-bottom: 4px; font-size: 18px; }
+.grade2 .cartao p { font-size: 15px; margin: 0; }
+
 /* Pendências (ex.: completar com o PDF do T1) */
 .pendente {
   border: 2px dashed #d9a441; background: #fff8e8; border-radius: var(--raio);
@@ -243,7 +254,8 @@ body.mostrar-notas .notas { display: block; }
   #deck { position: static; transform: none !important; width: auto; height: auto; padding: 16px; }
   .slide { display: flex !important; position: relative; height: auto; min-height: 0; margin-bottom: 16px; padding: 32px 16px 48px; }
   .slide::after { left: 16px; } .num { right: 16px; }
-  .cols, .cols.l60, .cols.l40, .cols3, .roteiro, .stats { grid-template-columns: 1fr; }
+  .cols, .cols.l60, .cols.l40, .cols3, .roteiro, .stats, .fluxo, .grade2 { grid-template-columns: 1fr !important; }
+  .fluxo li + li::before { display: none; }
   h1, .capa h1, .divisoria h1 { font-size: 34px; } h2 { font-size: 26px; }
   .barra { grid-template-columns: 110px 1fr 52px; }
   table { font-size: 14px; } th, td { padding: 6px; }
@@ -290,15 +302,15 @@ body.mostrar-notas .notas { display: block; }
       <p class="quem">Apresenta: [nome]</p>
     </div>
     <div class="cartao" style="--c: var(--t2)">
-      <h3>3 · T2: otimização e melhor modelo</h3>
-      <p class="peq">Busca com Optuna, comparação no teste, escolha do modelo final, erros, interpretação e conclusões.</p>
+      <h3>3 · T2: otimização e modelo final</h3>
+      <p class="peq">Como otimizamos, comparação no teste, o modelo escolhido, os erros e as considerações finais.</p>
       <p class="quem">Apresenta: [nome]</p>
     </div>
   </div>
   <aside class="notas">
     <ul>
       <li>Trocar os [nome] pelo integrante de cada parte.</li>
-      <li>Tempo sugerido: ~1/3 para cada parte; a parte 3 é a mais densa.</li>
+      <li>Tempo total: 7 min. Sugestão: ~2 min para a parte 1, ~2 min para a parte 2 e ~3 min para a parte 3 com as considerações finais.</li>
     </ul>
   </aside>
 </section>
@@ -390,7 +402,7 @@ body.mostrar-notas .notas { display: block; }
     <div>
       <ul class="peq">
         <li><strong>Estudo (+0,73)</strong> e <strong>jogo (−0,56)</strong> são os fatores mais ligados à nota (Pearson).</li>
-        <li><strong>Bloco redundante:</strong> <code>addiction_score</code>, <code>device_usage</code> e <code>reaction_time_ms</code> acompanham <code>gaming_hours</code> (|r| de 0,79 a 0,94).</li>
+        <li><strong>Bloco redundante:</strong> <code>addiction_score</code>, <code>device_usage</code> e <code>reaction_time_ms</code> acompanham <code>gaming_hours</code> (|r| de 0,85 a 0,94).</li>
         <li><strong>Irrelevantes:</strong> <code>age</code>, <code>gender</code>, <code>gaming_genre</code>, <code>social_activity</code>.</li>
         <li>Relação <strong>quase linear</strong>: uma regressão linear explica ~91% da variação da nota.</li>
         <li>Escalas muito diferentes (0–5 até 183–348 ms) → precisa normalizar para modelos de distância/gradiente.</li>
@@ -554,222 +566,152 @@ body.mostrar-notas .notas { display: block; }
 </section>
 
 <!-- ============================================================ -->
-<!-- PARTE 3 · T2 OTIMIZAÇÃO E MELHOR MODELO                      -->
+<!-- PARTE 3 · T2 OTIMIZAÇÃO E MELHOR MODELO (~2,5 min)           -->
 <!-- ============================================================ -->
 
 <section class="slide divisoria" data-secao="t2">
   <p class="kicker">Parte 3</p>
-  <h1>T2: otimização e melhor modelo</h1>
-  <p>Ajustar os três escolhidos com o mesmo protocolo, compará-los num teste nunca visto e entender o vencedor.</p>
+  <h1>T2: otimização e modelo final</h1>
+  <p>Ajustamos os três escolhidos com o mesmo protocolo, comparamos num teste nunca visto e escolhemos um.</p>
   <span class="quem">[nome do apresentador]</span>
 </section>
 
 <section class="slide" data-secao="t2">
-  <p class="kicker">Protocolo comum</p>
-  <h2>O teste só é usado uma vez, depois de toda a busca</h2>
-  <div class="cols l40 centro">
-    <div class="barras" aria-label="Divisão dos dados">
-      <div class="cartao">
-        <h3>Treino · 80% (6400)</h3>
-        <p>Busca com <strong>CV estratificada de 5 folds</strong>. Cada configuração vale a média do F1 macro nos 5 folds.</p>
-      </div>
-      <div class="cartao destaque">
-        <h3>Teste · 20% (1600)</h3>
-        <p>Separado uma vez, estratificado. Avalia os 3 modelos finais <strong>nas mesmas instâncias</strong>.</p>
-      </div>
-    </div>
-    <div>
-      <ul class="peq">
-        <li><strong>Optuna com TPE</strong>, 100 tentativas por modelo, semente fixa. Usa as notas anteriores para propor valores nas regiões melhores; um grid cresceria exponencialmente.</li>
-        <li><strong>Baseline</strong>: o modelo padrão do T1 no mesmo CV e no mesmo teste, para medir o ganho real.</li>
-        <li>Melhor configuração → <strong>re-treino em todo o treino</strong> → <strong>uma</strong> avaliação no teste.</li>
-        <li>Holdout + CV em vez de CV aninhada: todos comparados nas mesmas 1600 instâncias (matrizes, ROC, erros) e custo viável para a SVM.</li>
-        <li>Sem <em>early stopping</em> no LightGBM: escolheria <code>n_estimators</code> no mesmo fold que dá a nota.</li>
-      </ul>
-    </div>
-  </div>
-  <aside class="notas">
-    <ul>
-      <li>Mesmo protocolo para os três: mesma divisão, mesmos folds, mesma métrica, mesmo orçamento de busca. Sem isso a comparação no teste não vale.</li>
-      <li>1600 instâncias de teste é estável porque o T1 mostrou desvio ~0,01 entre execuções.</li>
-    </ul>
-  </aside>
-</section>
-
-<section class="slide" data-secao="t2">
-  <p class="kicker">Otimização</p>
-  <h2>A busca ajudou pouco: os modelos já estavam perto do limite</h2>
-  <table>
-    <tr><th>Modelo</th><th>Principais hiperparâmetros encontrados</th><th class="n">F1 na CV<br><span style="text-transform:none">padrão → ajustado</span></th><th class="n">F1 no teste<br><span style="text-transform:none">padrão → ajustado</span></th></tr>
-    <tr><td>LightGBM</td><td class="peq">206 árvores, <code>lr</code> 0,09, <code>max_depth</code> 3, <code>min_child_samples</code> 66, <code>reg_lambda</code> 7,4</td><td class="n">0,764 → 0,775 <span class="sobe">+0,011</span></td><td class="n">0,769 → 0,778 <span class="sobe">+0,008</span></td></tr>
-    <tr><td>Regressão Logística</td><td class="peq"><code>C</code> ≈ 59 (padrão 1), <code>l1_ratio</code> 0,52, <code>saga</code></td><td class="n">0,770 → 0,772 <span class="sobe">+0,002</span></td><td class="n">0,772 → 0,774 <span class="sobe">+0,001</span></td></tr>
-    <tr><td>SVM (RBF)</td><td class="peq"><code>C</code> ≈ 187, <code>gamma</code> ≈ 0,0007 (85× menor que o padrão)</td><td class="n">0,757 → 0,775 <span class="sobe">+0,018</span></td><td class="n">0,759 → 0,770 <span class="sobe">+0,011</span></td></tr>
+  <p class="kicker">Otimização de hiperparâmetros</p>
+  <h2>Mesmo protocolo para os três; o teste só é usado no final</h2>
+  <ol class="fluxo">
+    <li><b>1 · Separar o teste</b><span>20% (1600 alunos), estratificado, guardado até o fim</span></li>
+    <li><b>2 · Buscar no treino</b><span>Optuna (TPE), 100 tentativas, F1 macro médio numa CV de 5 folds</span></li>
+    <li><b>3 · Re-treinar</b><span>melhores hiperparâmetros, nos 80% de treino</span></li>
+    <li><b>4 · Avaliar uma vez</b><span>os 3 modelos nas mesmas 1600 instâncias</span></li>
+  </ol>
+  <table style="margin-top:26px">
+    <tr><th>Modelo</th><th>O que a busca escolheu</th><th class="n">F1 no teste<br><span style="text-transform:none">padrão do T1 → otimizado</span></th></tr>
+    <tr><td>Regressão Logística</td><td><code>C</code> ≈ 59 (padrão 1): regularização quase desligada</td><td class="n">0,772 → 0,774 <span class="sobe">+0,001</span></td></tr>
+    <tr><td>LightGBM</td><td>árvores rasas (<code>max_depth</code> 3) e regularização L2 forte</td><td class="n">0,769 → 0,778 <span class="sobe">+0,008</span></td></tr>
+    <tr><td>SVM (RBF)</td><td><code>gamma</code> 85× menor que o padrão: fronteira quase linear</td><td class="n">0,759 → 0,770 <span class="sobe">+0,011</span></td></tr>
   </table>
-  <div class="cols3" style="margin-top:26px">
-    <div class="cartao"><p><strong>Todos foram para o simples:</strong> árvores rasas no LightGBM, <code>gamma</code> baixíssimo (fronteira quase linear) na SVM, regularização quase desligada na RL.</p></div>
-    <div class="cartao"><p><strong><code>class_weight='balanced'</code> piorou</strong> nos três modelos: o desbalanceamento é leve demais para compensar.</p></div>
-    <div class="cartao"><p><strong>Sem overfitting na busca:</strong> o F1 no teste ficou próximo do F1 da CV em todos.</p></div>
-  </div>
+  <p class="peq" style="margin-top:18px"><strong>Ganhos pequenos</strong>, do tamanho do desvio entre folds (~0,01), e todos os modelos foram para <strong>configurações simples</strong>.</p>
   <aside class="notas">
     <ul>
-      <li>Ganhos do tamanho do desvio entre folds (~0,01). Quem mais ganhou foi a SVM, porque o <code>gamma='scale'</code> padrão criava curvaturas locais desnecessárias.</li>
-      <li>Na RL, o topo da busca é um platô: qualquer <code>C</code> alto dá o mesmo F1; o <code>l1_ratio</code> 0,52 não significa preferência por elastic-net.</li>
-      <li>Espaços de busca completos e justificativas de cada faixa estão no notebook (seções 1 a 3).</li>
+      <li>(~35 s) Os três passaram pela mesma função: mesma divisão, mesmos folds, mesma métrica, mesmo orçamento. Sem isso a comparação no teste não valeria.</li>
+      <li>TPE em vez de grid: usa as tentativas anteriores para propor valores nas regiões boas; um grid cresce exponencialmente com o número de hiperparâmetros.</li>
+      <li>Baseline = modelo padrão do T1, avaliado no mesmo teste, para medir o ganho real da otimização.</li>
+      <li>Se perguntarem: <code>class_weight='balanced'</code> piorou nos três (desbalanceamento leve); sem <em>early stopping</em> no LightGBM porque escolheria <code>n_estimators</code> no mesmo fold que dá a nota.</li>
     </ul>
   </aside>
 </section>
 
 <section class="slide" data-secao="t2">
   <p class="kicker">Comparação no teste</p>
-  <h2>Empate técnico entre os três</h2>
+  <h2>Empate técnico entre os três modelos</h2>
   <div class="cols l60">
     <figure>
-      <img src="figs/t2_ic_bootstrap.png" alt="Métricas no teste com intervalos de confiança de 95% por bootstrap para Regressão Logística, LightGBM e SVM; os intervalos se sobrepõem quase totalmente">
+      <img src="../resultados_t2/figuras/ic_metricas_teste.png" alt="Métricas no teste com intervalos de confiança de 95% por bootstrap para Regressão Logística, LightGBM e SVM; os intervalos se sobrepõem quase totalmente">
       <figcaption>Valor no teste e IC de 95% por bootstrap (1000 reamostragens).</figcaption>
     </figure>
     <div>
-      <div class="barras" style="margin-bottom:22px">
+      <div class="barras" style="margin-bottom:20px">
         <div class="barra top"><span>LightGBM</span><div class="trilho"><div class="fill" style="width:77.8%"></div></div><span class="v">0,778</span></div>
-        <div class="barra top"><span>Regressão Logística</span><div class="trilho"><div class="fill" style="width:77.4%"></div></div><span class="v">0,774</span></div>
+        <div class="barra top"><span>Reg. Logística</span><div class="trilho"><div class="fill" style="width:77.4%"></div></div><span class="v">0,774</span></div>
         <div class="barra top"><span>SVM (RBF)</span><div class="trilho"><div class="fill" style="width:77.0%"></div></div><span class="v">0,770</span></div>
       </div>
+      <p class="peq mudo" style="margin-top:-8px">F1 macro no teste</p>
       <ul class="peq">
-        <li>ICs se sobrepõem quase por inteiro.</li>
-        <li><strong>Bootstrap pareado:</strong> o IC da diferença contém o zero em todos os pares (LightGBM − RL: +0,004, IC [−0,015; 0,022]).</li>
-        <li>ROC AUC macro entre 0,950 e 0,951; acurácia entre 0,789 e 0,796.</li>
+        <li><strong>Bootstrap pareado:</strong> o IC da diferença contém o zero em todos os pares (LightGBM − RL: +0,004 [−0,015; 0,022]).</li>
+        <li>AUC 0,950–0,951 nos três; RL e SVM fazem a mesma previsão em <strong>97,9%</strong> dos alunos.</li>
+        <li><strong>Exceção:</strong> no conceito A o LightGBM é melhor (F1 0,848 contra 0,823), mas o IC ainda toca o zero.</li>
       </ul>
     </div>
   </div>
   <aside class="notas">
     <ul>
-      <li>As barras são o F1 macro no teste (escala de 0 a 1).</li>
-      <li>Bootstrap pareado: nas mesmas reamostragens, calculamos a diferença entre dois modelos; é mais justo porque os erros deles são correlacionados.</li>
-      <li>A RL empata ou vence o LightGBM em 33% das reamostragens.</li>
+      <li>(~35 s) O LightGBM tem o maior número, mas a diferença (0,008 entre o melhor e o pior) é bem menor que a largura dos intervalos (~0,04).</li>
+      <li>Bootstrap pareado: nas mesmas reamostragens calculamos a diferença entre dois modelos; é o teste mais justo, porque todos foram avaliados nos mesmos alunos.</li>
+      <li>Conceito A: o LightGBM vence a RL em 97,2% das reamostragens; hipótese: as árvores capturam a saturação das notas em 100. Se o A fosse prioridade, ele seria a escolha.</li>
     </ul>
   </aside>
 </section>
 
 <section class="slide" data-secao="t2">
-  <p class="kicker">Melhor modelo</p>
-  <h2>Com desempenho igual, escolhemos a Regressão Logística</h2>
-  <div class="cols">
-    <div>
-      <ul class="peq">
-        <li><strong>Simplicidade:</strong> 68 parâmetros, contra 824 árvores no LightGBM e 3266 vetores de suporte na SVM.</li>
-        <li><strong>Coerência com a EDA:</strong> relação quase linear; os outros dois convergiram para fronteiras quase lineares (a SVM concorda com a RL em 97,9% das previsões).</li>
-        <li><strong>Estabilidade:</strong> menor desvio entre folds (0,008, contra 0,013 e 0,009).</li>
-        <li><strong>Custo:</strong> treina em 0,08 s, contra 0,27 s (LightGBM) e 1,61 s (SVM).</li>
-        <li><strong>Interpretabilidade:</strong> coeficientes dão direção e tamanho de cada efeito, sem métodos aproximados.</li>
-      </ul>
+  <p class="kicker">Modelo escolhido</p>
+  <h2>Regressão Logística: mesmo desempenho, mais simples</h2>
+  <div class="cols" style="margin-top:8px">
+    <div class="grade2">
+      <div class="cartao destaque"><h3>Simplicidade</h3><p>68 parâmetros, contra 824 árvores no LightGBM e 3266 vetores de suporte na SVM.</p></div>
+      <div class="cartao destaque"><h3>Estabilidade</h3><p>Menor desvio entre folds (0,008, contra 0,013 e 0,009).</p></div>
+      <div class="cartao destaque"><h3>Custo</h3><p>Treina em 0,08 s, contra 0,27 s (LightGBM) e 1,61 s (SVM).</p></div>
+      <div class="cartao destaque"><h3>Interpretabilidade</h3><p>Os coeficientes dão direção e tamanho de cada efeito.</p></div>
     </div>
     <div>
-      <div class="cartao destaque">
-        <h3>Mas o LightGBM é melhor no conceito A</h3>
-        <p>F1 no A de <strong>0,848</strong>, contra 0,823 na RL (vence em 97% das reamostragens, IC ainda tocando o zero). Hipótese: as árvores capturam melhor o teto da escala, onde 42% dos A têm nota 100.</p>
-        <p><strong>Se acertar o A fosse a prioridade da aplicação, o LightGBM seria a escolha.</strong></p>
+      <h3>O que o modelo usa</h3>
+      <div class="barras" style="margin-top:10px">
+        <div class="barra top"><span><code>study_hours</code></span><div class="trilho"><div class="fill" style="width:100%"></div></div><span class="v">0,430</span></div>
+        <div class="barra top"><span><code>gaming_hours</code></span><div class="trilho"><div class="fill" style="width:73.5%"></div></div><span class="v">0,316</span></div>
+        <div class="barra top"><span><code>sleep_hours</code></span><div class="trilho"><div class="fill" style="width:30.5%"></div></div><span class="v">0,131</span></div>
+        <div class="barra top"><span><code>attendance</code></span><div class="trilho"><div class="fill" style="width:15.6%"></div></div><span class="v">0,067</span></div>
+        <div class="barra"><span>demais</span><div class="trilho"><div class="fill" style="width:1%"></div></div><span class="v">≈ 0</span></div>
       </div>
+      <p class="peq mudo" style="margin-top:10px">Queda do F1 ao embaralhar cada atributo (permutação no teste).</p>
+      <p class="peq">Mais estudo, sono e frequência → A; mais jogo → D.</p>
     </div>
   </div>
   <aside class="notas">
     <ul>
-      <li>Critério principal continua sendo o F1 macro; como ele não separa os modelos, desempatamos por simplicidade, estabilidade, custo e interpretabilidade.</li>
-      <li>Fraquezas da RL: não representa efeitos não lineares (aqui parecem pequenos). LightGBM: hiperparâmetros instáveis entre execuções da busca. SVM: mais lenta e sem probabilidades nativas.</li>
+      <li>(~35 s) Como o F1 não separa os modelos, desempatamos pelos outros critérios. Com desempenho igual, o mais simples é o preferível.</li>
+      <li>Também é coerente com a EDA (relação quase linear): os outros dois convergiram para fronteiras quase lineares.</li>
+      <li>Só 4 atributos decidem. <code>addiction_score</code>, <code>device_usage</code> e <code>reaction_time_ms</code> têm correlação com a nota, mas são redundantes com <code>gaming_hours</code>; gênero e idade pesam ~zero.</li>
     </ul>
   </aside>
 </section>
 
 <section class="slide" data-secao="t2">
   <p class="kicker">Análise de erros</p>
-  <h2>Os erros estão nos alunos perto dos cortes, não no modelo</h2>
-  <figure style="margin-bottom:18px">
-    <img src="figs/t2_matrizes_confusao.png" style="max-height:250px" alt="Matrizes de confusão normalizadas por linha dos três modelos no teste; os erros ficam nas células vizinhas da diagonal, C tem o menor acerto (~0,64)">
-    <figcaption>Matrizes de confusão no teste, normalizadas por linha (RL, LightGBM, SVM).</figcaption>
+  <h2>Os erros estão nos alunos com nota perto dos cortes</h2>
+  <figure style="margin-bottom:16px">
+    <img src="../resultados_t2/figuras/rl_taxa_erro_por_nota.png" style="max-height:300px" alt="Taxa de erro da Regressão Logística no teste por faixa de nota: picos de 45% a 55% junto aos cortes 60, 75 e 90 e quase zero longe deles">
+    <figcaption>Taxa de erro da Regressão Logística no teste, por faixa de 2,5 pontos da nota original.</figcaption>
   </figure>
-  <div class="cols">
-    <ul class="peq">
-      <li><strong>98% dos erros</strong> são entre conceitos vizinhos, e nenhum A vira D. A ordem de dificuldade é a mesma nos 3 modelos: C &gt; B &gt; A &gt; D.</li>
-      <li>Alunos a <strong>menos de 5 pontos</strong> de um corte são 43% do teste e concentram <strong>74% dos erros</strong>. A menos de 2,5 pontos, a taxa de erro é 43%, quase um sorteio.</li>
-    </ul>
-    <ul class="peq">
-      <li>Nenhum aluno de B ou C está a mais de 7,5 pontos de um corte, por isso são os mais difíceis.</li>
-      <li><strong>Teto:</strong> a nota tem ~6 pontos de ruído que os atributos não explicam; um oráculo chega a F1 ~0,78, e os três modelos já estão nessa faixa.</li>
-    </ul>
+  <div class="stats" style="grid-template-columns: repeat(3, 1fr); margin-bottom:0">
+    <div class="stat"><b>98%</b><span>dos erros são entre conceitos vizinhos (só 6 de 332 não são)</span></div>
+    <div class="stat"><b>73,5%</b><span>dos erros vêm dos 43% de alunos a menos de 5 pontos de um corte</span></div>
+    <div class="stat"><b>F1 ~0,78</b><span>teto estimado: os três modelos já estão nele</span></div>
   </div>
   <aside class="notas">
     <ul>
-      <li>Os C classificados como B parecem mesmo alunos B: estudam 6,5 h (B acertados: 7,1 h; C acertados: 5,2 h).</li>
-      <li>O modelo sabe quando está em dúvida: probabilidade média 0,67 nos erros contra 0,83 nos acertos.</li>
-      <li>Mensagem: mais tuning ou outro algoritmo não resolve; só atributos novos.</li>
-    </ul>
-  </aside>
-</section>
-
-<section class="slide" data-secao="t2">
-  <p class="kicker">Interpretação</p>
-  <h2>Quatro hábitos fazem todo o trabalho</h2>
-  <div class="cols">
-    <div>
-      <h3>Queda do F1 macro ao embaralhar o atributo</h3>
-      <div class="barras" style="margin-top:10px">
-        <div class="barra top"><span><code>study_hours</code></span><div class="trilho"><div class="fill" style="width:100%"></div></div><span class="v">0,430</span></div>
-        <div class="barra top"><span><code>gaming_hours</code></span><div class="trilho"><div class="fill" style="width:73.5%"></div></div><span class="v">0,316</span></div>
-        <div class="barra top"><span><code>sleep_hours</code></span><div class="trilho"><div class="fill" style="width:30.5%"></div></div><span class="v">0,131</span></div>
-        <div class="barra top"><span><code>attendance</code></span><div class="trilho"><div class="fill" style="width:15.6%"></div></div><span class="v">0,067</span></div>
-        <div class="barra"><span><code>stress_level</code></span><div class="trilho"><div class="fill" style="width:3%"></div></div><span class="v">0,013</span></div>
-        <div class="barra"><span>demais atributos</span><div class="trilho"><div class="fill" style="width:0%"></div></div><span class="v">≈ 0</span></div>
-      </div>
-      <p class="peq mudo" style="margin-top:12px">Importância por permutação no teste (30 repetições).</p>
-    </div>
-    <div>
-      <ul class="peq">
-        <li><strong>Direção esperada:</strong> mais estudo, sono e frequência → A; mais jogo → D.</li>
-        <li><strong>Sem os irrelevantes</strong> (<code>age</code>, <code>gender</code>, <code>gaming_genre</code>, <code>social_activity</code>) o F1 não muda (0,772 → 0,773).</li>
-        <li><strong>Inesperado 1:</strong> <code>addiction_score</code>, <code>device_usage</code> e <code>reaction_time_ms</code> correlacionam com a nota, mas pesam zero: são redundantes dado <code>gaming_hours</code>.</li>
-        <li><strong>Inesperado 2:</strong> "mais estresse, nota maior" na EDA é efeito indireto: quem estuda mais e joga menos é mais estressado.</li>
-        <li>Associações, não causas; e o dataset é sintético.</li>
-      </ul>
-    </div>
-  </div>
-  <aside class="notas">
-    <ul>
-      <li>Coeficientes no contraste A contra D (por desvio padrão): study +13,6, gaming −9,4, sleep +4,7, attendance +2,9.</li>
-      <li>Em unidades originais: +1 h de estudo multiplica a chance de A contra D por ~200; +1 h de jogo divide por ~60. Valores grandes porque o modelo é quase sem regularização; olhar direção e ordem de grandeza.</li>
-      <li>Estresse sozinho explica 24,5% da nota; somado a estudo e jogo, só leva de 83,2% para 83,5%.</li>
+      <li>(~35 s) A nota não é atributo do modelo; usamos só para entender onde ele erra. Perto do corte (menos de 2,5 pontos) a taxa de erro é 42,8%, quase um sorteio; acima de 15 pontos, 0,7%.</li>
+      <li>B e C são os mais difíceis porque nenhum aluno deles está a mais de 7,5 pontos de um corte.</li>
+      <li>Teto: os atributos explicam ~91–93% da nota; o resto (~6 pontos) se comporta como ruído. Um oráculo chega a F1 0,753–0,777. Por isso a otimização rendeu pouco.</li>
+      <li>Os errados são "confusos": os C previstos como B estudam 6,5 h/dia, mais perto dos B (7,1 h) que dos C (5,2 h).</li>
     </ul>
   </aside>
 </section>
 
 <!-- ============================================================ -->
-<!-- CONCLUSÕES                                                   -->
+<!-- CONSIDERAÇÕES FINAIS                                         -->
 <!-- ============================================================ -->
 
 <section class="slide" data-secao="fim">
-  <p class="kicker">Conclusões</p>
+  <p class="kicker">Considerações finais</p>
   <h2>O limite está nos dados, não no algoritmo</h2>
   <div class="cols">
-    <div>
-      <ul class="peq">
-        <li>O problema é <strong>quase linear</strong>: a Regressão Logística venceu o T1 e empatou no topo do T2.</li>
-        <li>A otimização rendeu <strong>no máximo +0,01</strong> de F1 no teste; todos os modelos foram para configurações simples.</li>
-        <li>Os três finalistas empatam (F1 0,770–0,778), e escolhemos a <strong>RL</strong> por ser mais simples, estável, barata e interpretável.</li>
-        <li>Os erros vêm de alunos <strong>perto dos cortes</strong> de 60/75/90; o teto estimado é F1 ~0,78.</li>
+    <ul class="peq">
+      <li><strong>Trocar de modelo ou otimizar mais não resolve:</strong> só atributos novos, que expliquem a parte da nota que hoje é ruído, melhorariam o resultado.</li>
+      <li><strong>Use a probabilidade:</strong> a confiança média é 0,67 nos erros e 0,83 nos acertos. Previsão com probabilidade baixa indica aluno perto de um corte e pede revisão humana.</li>
+      <li><strong>Próximo passo:</strong> uma abordagem que use a ordem A &gt; B &gt; C &gt; D (ordinal, ou regressão da nota seguida dos cortes).</li>
+    </ul>
+    <div class="cartao">
+      <h3>Limitações e uso responsável</h3>
+      <ul>
+        <li>Dataset <strong>sintético</strong>: o modelo aprende as regras do gerador, não estudantes reais.</li>
+        <li>Associações, não causas: "jogar menos causa notas melhores" não se conclui daqui.</li>
+        <li>Não usar para triagem ou reprovação de alunos. Gênero e idade não ajudam no desempenho e podem ser removidos.</li>
       </ul>
-    </div>
-    <div>
-      <div class="cartao">
-        <h3>Limitações e próximos passos</h3>
-        <ul>
-          <li>Dataset sintético: os coeficientes refletem o gerador dos dados.</li>
-          <li>Prever a nota com um regressor e depois aplicar os cortes chegou a F1 0,782 na CV (não testado no teste).</li>
-          <li>Ganho real exigiria <strong>atributos novos</strong>, não modelos mais complexos.</li>
-          <li>Usar a probabilidade prevista para sinalizar alunos perto de um corte.</li>
-        </ul>
-      </div>
     </div>
   </div>
   <aside class="notas">
     <ul>
-      <li>Fechar retomando a pergunta inicial: dá para prever o conceito com ~79% de acurácia, e quase todo erro é entre conceitos vizinhos.</li>
+      <li>(~30 s) Fechar retomando a pergunta inicial: dá para prever o conceito com ~79% de acurácia, e quase todo erro é entre conceitos vizinhos, em alunos perto dos cortes.</li>
     </ul>
   </aside>
 </section>
