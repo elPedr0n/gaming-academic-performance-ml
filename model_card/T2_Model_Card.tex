@@ -157,7 +157,7 @@ G.$\times$I. & F / 22--24 & 254 & 0,738 [0,678; 0,789] & 0,763 \\
 \end{tabular}
 \end{table}
 
-\textbf{Sem diferença consistente entre grupos.} Os ICs se sobrepõem, e as diferenças do teste não se repetem na CV. Por exemplo, a faixa 22--24 é a pior no teste, mas na CV a pior é 16--18. Nenhum grupo é sistematicamente previsto acima ou abaixo (de 7\% a 14\% em cada direção). O grupo \emph{Other} é pequeno demais para conclusões. A tabela completa, com todos os cruzamentos, está em \cod{resultados\_t2/tabelas/}.
+\textbf{Diferenças pequenas entre grupos.} Gênero e gênero de jogo não mostram diferença que se repita: no teste, RPG é o pior gênero de jogo, mas na CV o pior é FPS, e Female e Male empatam nas duas amostras. A faixa \textbf{22--24 é a pior nas duas amostras}, mas na CV a diferença é pequena (0,763, contra 0,768 e 0,785) e o IC da diferença para as outras faixas contém o zero ([$-$0,038; 0,008]). Não há evidência firme, mas uma desvantagem pequena para essa faixa não pode ser descartada. Nenhum grupo é sistematicamente previsto acima ou abaixo (de 7\% a 14\% em cada direção). O grupo \emph{Other} é pequeno demais para conclusões. A tabela completa, com todos os cruzamentos, está em \cod{resultados\_t2/tabelas/}.
 
 \textbf{Teto de desempenho.} Os atributos explicam 90,8\% (regressão linear) a 93,1\% (LightGBM) da variação da nota. O resto (desvio de 5,6 a 6,6 pontos) se comporta como ruído. Um oráculo que conhece exatamente a parte explicada da nota atinge F1 0,753 a 0,777. Os três modelos (0,770 a 0,778) já estão no teto: por isso a otimização rendeu pouco.
 
@@ -192,7 +192,7 @@ Usamos os coeficientes da RL (atributos padronizados) e a importância por permu
 \item \textbf{Use a probabilidade:} nos erros, a probabilidade média do conceito escolhido é 0,67, contra 0,83 nos acertos. Previsões com probabilidade baixa indicam aluno perto de um corte e pedem revisão humana.
 \item \textbf{Conceito A:} o LightGBM pode ser preferível se esse conceito for prioritário.
 \item \textbf{Ordem dos conceitos:} o modelo não usa a ordem entre A, B, C e D. Uma abordagem ordinal, ou uma regressão da nota seguida dos cortes, é a próxima investigação sugerida.
-\item \textbf{Antes de qualquer uso real:} retreinar com dados reais e representativos da população-alvo; repetir a avaliação por grupo, com grupos \emph{Other} maiores; monitorar a deriva dos atributos e o F1 por conceito.
+\item \textbf{Antes de qualquer uso real:} retreinar com dados reais e representativos da população-alvo; repetir a avaliação por grupo, com grupos \emph{Other} maiores e atenção à faixa 22--24; monitorar a deriva dos atributos e o F1 por conceito.
 \item \textbf{Reprodutibilidade:} a busca pode mudar com as versões das bibliotecas, como aconteceu com o LightGBM. As versões estão fixadas em \cod{jupyter.sh}, com semente 6767.
 \end{itemize}
 
