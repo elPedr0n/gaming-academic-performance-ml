@@ -1,10 +1,14 @@
-pandas
-numpy
-matplotlib
-seaborn
-scipy
-scikit-learn
-lightgbm
-optuna
-ipykernel
-nbconvert
+# Python 3.12. Versoes usadas para gerar os resultados do T1 e do T2.
+pandas==3.0.6
+numpy==2.5.4
+matplotlib==3.11.2
+seaborn==0.13.2
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+optuna==5.0.0
+ipykernel==7.4.0
+nbconvert==7.17.2
+ipywidgets==8.1.9
+kagglehub==1.0.2
+jupyterlab==4.6.4
