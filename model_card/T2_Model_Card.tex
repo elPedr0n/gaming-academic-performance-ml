@@ -79,11 +79,11 @@ João Pedro Brun & 00584440 \\
 \textbf{Dataset:} \emph{Gaming vs Academic Performance} (AIEXPLORER77, Kaggle, versão 2, licença MIT; 8000 estudantes, 14 colunas). \textbf{Teste:} holdout estratificado de 20\% (1600 instâncias, semente 6767), separado antes de qualquer ajuste e usado uma única vez. Os três modelos foram avaliados nas mesmas instâncias. As proporções dos conceitos são as do treino (A 17,2\%, B 21,1\%, C 22,6\%, D 39,1\%). Não há dados de outra origem para testar mudança de distribuição. \textbf{Pré-processamento:} igual ao do treino; o \cod{StandardScaler} é ajustado só no treino.
 
 \section{6. Training Data}
-Os 80\% restantes (6400 instâncias). O conceito vem da nota (\cod{grades}), que foi removida dos atributos por ser a origem do alvo. \textbf{Limpeza (regras fixas):} remoção de \cod{student\_id}; \cod{grades} limitada a [0,100] (134 casos); \cod{addiction\_score} limitado a $\geq$0 (107 casos); \cod{stress\_level} ordinal; One-Hot de \cod{gender} e \cod{gaming\_genre}. Não há faltantes nem duplicatas. \textbf{Distribuição:} Female 47,5\%, Male 48,8\%, Other 3,7\%; idade de 16 a 24 anos, com faixas equilibradas; FPS 39,8\%, RPG e Casual 30,1\%.
+Os 80\% restantes (6400 instâncias). O conceito vem da nota (\cod{grades}), que foi removida dos atributos por ser a origem do alvo. \textbf{Limpeza (regras fixas):} remoção de \cod{student\_id}; \cod{grades} limitada a [0,100] (134 casos); \cod{addiction\_score} limitado a $\geq$0 (107 casos); \cod{stress\_level} ordinal; One-Hot de \cod{gender} e \cod{gaming\_genre}. Não há faltantes nem duplicatas. \textbf{Distribuição no treino:} Female 46,8\%, Male 49,5\%, Other 3,7\%; idade de 16 a 24 anos, com faixas equilibradas; FPS 40,3\%, RPG 29,8\%, Casual 29,9\%.
 \textbf{Limitações:} o dataset é \textbf{sintético} (gerado pelo autor com NumPy/Pandas):
 \begin{itemize}
-\item \cod{addiction\_score}, \cod{device\_usage} e \cod{reaction\_time\_ms} têm correlação de 0,79 a 0,94 (em valor absoluto) com \cod{gaming\_hours};
-\item 42\% dos alunos com A têm nota limitada exatamente em 100.
+\item \cod{addiction\_score}, \cod{device\_usage} e \cod{reaction\_time\_ms} têm correlação de 0,85 a 0,94 (em valor absoluto) com \cod{gaming\_hours};
+\item 42\% dos alunos com A têm nota exatamente 100 (439 já eram 100 e 134 eram maiores e foram limitadas).
 \end{itemize}
 O modelo aprende as regras do gerador, não o comportamento de estudantes reais.
 
@@ -157,7 +157,7 @@ G.$\times$I. & F / 22--24 & 254 & 0,738 [0,678; 0,789] & 0,763 \\
 \end{tabular}
 \end{table}
 
-\textbf{Diferenças pequenas entre grupos.} Gênero e gênero de jogo não mostram diferença que se repita: no teste, RPG é o pior gênero de jogo, mas na CV o pior é FPS, e Female e Male empatam nas duas amostras. A faixa \textbf{22--24 é a pior nas duas amostras}, mas na CV a diferença é pequena (0,763, contra 0,768 e 0,785) e o IC da diferença para as outras faixas contém o zero ([$-$0,038; 0,008]). Não há evidência firme, mas uma desvantagem pequena para essa faixa não pode ser descartada. Nenhum grupo é sistematicamente previsto acima ou abaixo (de 7\% a 14\% em cada direção). O grupo \emph{Other} é pequeno demais para conclusões. A tabela completa, com todos os cruzamentos, está em \cod{resultados\_t2/tabelas/}.
+\textbf{Diferenças pequenas entre grupos.} Gênero e gênero de jogo não mostram diferença que se repita: no teste, RPG é o pior gênero de jogo, mas na CV o pior é FPS, e Female e Male empatam nas duas amostras. A faixa \textbf{22--24 é a pior nas duas amostras}, mas na CV a diferença é pequena (0,763, contra 0,768 e 0,785) e o IC da diferença para as outras faixas contém o zero ([$-$0,038; 0,008]). Não há evidência firme, mas uma desvantagem pequena para essa faixa não pode ser descartada. Nenhum grupo com mais de 50 alunos é sistematicamente previsto acima ou abaixo (de 7\% a 14\% em cada direção). O grupo \emph{Other} é pequeno demais para conclusões. A tabela completa, com todos os cruzamentos, está em \cod{resultados\_t2/tabelas/}.
 
 \textbf{Teto de desempenho.} Os atributos explicam 90,8\% (regressão linear) a 93,1\% (LightGBM) da variação da nota. O resto (desvio de 5,6 a 6,6 pontos) se comporta como ruído. Um oráculo que conhece exatamente a parte explicada da nota atinge F1 0,753 a 0,777. Os três modelos (0,770 a 0,778) já estão no teto: por isso a otimização rendeu pouco.
 
@@ -172,7 +172,7 @@ Usamos os coeficientes da RL (atributos padronizados) e a importância por permu
 
 \begin{itemize}
 \item \textbf{Quatro atributos decidem.} Ao embaralhar cada um, o F1 cai: \cod{study\_hours} 0,430, \cod{gaming\_hours} 0,316, \cod{sleep\_hours} 0,131 e \cod{attendance} 0,067. Os demais ficam perto de zero. Mais estudo, sono e frequência levam a A; mais jogo leva a D. Retirar \cod{age}, \cod{social\_activity}, \cod{gender} e \cod{gaming\_genre} não muda o F1 na CV (de 0,7722 para 0,7730).
-\item \textbf{Motivos certos?} Dentro do dataset, sim: os atributos usados são os mais ligados à nota na EDA, na direção esperada. Não há atalho por atributo sensível: gênero e idade têm coeficientes perto de zero e não funcionam como proxy de outros atributos.
+\item \textbf{Motivos certos?} Dentro do dataset, sim: os efeitos têm a direção esperada. \cod{study\_hours} e \cod{gaming\_hours} são os mais ligados à nota na EDA (correlação de 0,73 e $-$0,56). \cod{sleep\_hours} e \cod{attendance} têm correlação menor (0,25 e 0,13), mas são independentes dos outros atributos e por isso trazem informação nova. Não há atalho por atributo sensível: gênero e idade têm coeficientes perto de zero, e nenhum outro atributo funciona como proxy deles (correlação máxima de 0,023).
 \item \textbf{Inesperado 1:} \cod{addiction\_score}, \cod{device\_usage} e \cod{reaction\_time\_ms} têm correlação de $\sim$0,5 com a nota, mas são ignorados. São redundantes com \cod{gaming\_hours}.
 \item \textbf{Inesperado 2:} o estresse explica 24,5\% da nota sozinho, mas só acrescenta 0,3 ponto de $R^2$ depois de estudo e jogo. Parece um efeito indireto desses hábitos.
 \end{itemize}
