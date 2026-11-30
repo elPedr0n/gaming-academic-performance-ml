@@ -48,51 +48,66 @@ João Pedro Brun & 00584440 \\
 \vspace{4pt}
 }]
 
+
 \section{1. Model Details}
-\begin{itemize}
-\item \textbf{Responsáveis:} os três integrantes acima. Versão 1.0, novembro de 2026.
-\item \textbf{Modelo:} Regressão Logística multinomial (scikit-learn 1.9.1) num \cod{Pipeline} com \cod{StandardScaler}. Prevê o conceito: A ($\geq$90), B (75--90), C (60--75) ou D ($<$60).
-\item \textbf{Hiperparâmetros:} \cod{C}=58,98, \cod{l1\_ratio}=0,52, \cod{class\_weight}=None, solver \cod{saga}. Foram escolhidos com Optuna (TPE, 100 tentativas), maximizando o F1 macro numa CV estratificada de 5 folds no treino. Em relação ao T1 (padrão: \cod{C}=1, L2), o F1 no teste foi de 0,772 para 0,774.
-\item \textbf{Atributos (16):} \cod{study\_hours}, \cod{gaming\_hours}, \cod{sleep\_hours}, \cod{attendance}, \cod{stress\_level} (ordinal 1--3), \cod{age}, \cod{social\_activity}, \cod{device\_usage}, \cod{reaction\_time\_ms}, \cod{addiction\_score}, mais One-Hot de \cod{gender} e \cod{gaming\_genre}. Sem restrições de fairness.
-\item \textbf{Escolha:} Regressão Logística, LightGBM e SVM (RBF), os três melhores do T1, foram otimizados com o mesmo protocolo e empataram no teste (seção 7). A RL foi escolhida por ser a mais simples, estável, barata e interpretável.
-\item \textbf{Licença e contato:} uso acadêmico; dados sob licença MIT. Contato pelo repositório.
-\end{itemize}
+O modelo é uma Regressão Logística multinomial (scikit-learn 1.9.1) dentro de um \cod{Pipeline} com \cod{StandardScaler}. Ele recebe 16 atributos de um estudante e prevê o conceito: A (nota $\geq$ 90), B (75 a 90), C (60 a 75) ou D (abaixo de 60). Versão 1.0, de novembro de 2026, feita pelos três integrantes do grupo.
+
+Os atributos são \cod{study\_hours}, \cod{gaming\_hours}, \cod{sleep\_hours}, \cod{attendance}, \cod{stress\_level} (1 a 3), \cod{age}, \cod{social\_activity}, \cod{device\_usage}, \cod{reaction\_time\_ms}, \cod{addiction\_score} e o One-Hot de \cod{gender} e \cod{gaming\_genre}. Não aplicamos nenhuma restrição de fairness.
+
+Os hiperparâmetros foram escolhidos com o Optuna (TPE, 100 tentativas), buscando o maior F1 macro numa validação cruzada estratificada de 5 folds no treino. O resultado foi \cod{C} = 58,98, \cod{l1\_ratio} = 0,52, \cod{class\_weight} = None e solver \cod{saga}. No T1, com os hiperparâmetros padrão (\cod{C} = 1, L2), o F1 no teste era 0,772. Depois da otimização, ficou em 0,774.
+
+Otimizamos com o mesmo protocolo os três melhores modelos do T1: Regressão Logística, LightGBM e SVM (RBF). Os três empataram no teste (seção 7). Ficamos com a Regressão Logística porque é a mais simples, a que menos variou entre os folds, a mais rápida e porque dá para ler os coeficientes diretamente.
+
+Os dados têm licença MIT. O trabalho é acadêmico, e o contato é pelo repositório.
 
 \section{2. Intended Use}
-\textbf{Uso previsto:} exercício acadêmico. O modelo estima o conceito de um estudante a partir de hábitos declarados e serve para estudar quais hábitos se associam ao desempenho \emph{neste dataset}. \textbf{Usuários:} a professora e os alunos da disciplina.
-\textbf{Fora do escopo:} avaliar, selecionar ou intervir sobre estudantes reais, já que os dados são sintéticos; substituir a avaliação de um professor; prever a nota numérica; tirar conclusões causais (por exemplo, ``jogar menos causa notas melhores'').
+O modelo foi feito como trabalho da disciplina. Ele serve para estudar quais hábitos se relacionam com o conceito \emph{neste dataset}. Os usuários previstos são a professora e os alunos da disciplina.
+
+Ele não deve ser usado para avaliar, selecionar ou acompanhar estudantes reais, porque foi treinado com dados sintéticos (seção 6). Também não serve para prever a nota exata nem para afirmar que um hábito causa uma nota.
 
 \section{3. Factors}
-\textbf{Relevantes:} gênero e idade (demográficos), gênero de jogo (comportamental, sem relação esperada com a nota) e a \emph{distância da nota ao corte} mais próximo (60, 75 ou 90), que é o fator que mais muda o desempenho. Esse último fator é calculado com a nota verdadeira e serve \emph{só para analisar os erros}: não é atributo do modelo (seria vazamento do alvo) e não pode ser medido antes da previsão.\textbf{Avaliados:} conceito; gênero (Female, Male, Other); faixa etária (16--18, 19--21, 22--24); gênero de jogo (Casual, FPS, RPG); cruzamento gênero $\times$ idade; distância ao corte. Raça, renda e instituição não existem no dataset e não puderam ser avaliadas.
+Avaliamos o desempenho por conceito, por gênero (Female, Male, Other), por faixa etária (16--18, 19--21, 22--24), por gênero de jogo (Casual, FPS, RPG) e pelo cruzamento entre gênero e faixa etária. O dataset não tem raça, renda nem instituição, então esses fatores não foram avaliados.
+
+Também olhamos os erros pela distância entre a nota do aluno e o corte mais próximo (60, 75 ou 90). Essa distância usa a nota verdadeira e serve só para analisar os erros: não é atributo do modelo (seria vazamento do alvo) e não pode ser medida antes da previsão.
 
 \section{4. Metrics}
-\textbf{Principal: F1 macro}, que dá o mesmo peso aos quatro conceitos. As classes são levemente desbalanceadas (D 39\%, A 17\%), e a acurácia favoreceria D. \textbf{Apoio:} acurácia, acurácia balanceada, precisão e recall macro, ROC AUC macro, F1 por conceito e direção do erro (conceito previsto acima ou abaixo do verdadeiro). \textbf{Limiar:} o conceito de maior probabilidade. \textbf{Incerteza:} desvio padrão entre os 5 folds; IC de 95\% por bootstrap no teste (1000 reamostragens); \emph{bootstrap pareado} da diferença de F1 entre modelos; para os grupos, uma segunda estimativa com as previsões fora do fold no treino.
+A métrica principal é o F1 macro, a mesma do T1. Ela dá o mesmo peso aos quatro conceitos. Como D tem 39\% dos alunos e A tem 17\%, a acurácia sozinha favoreceria D. Também reportamos acurácia, acurácia balanceada, precisão e recall macro, ROC AUC macro, F1 por conceito e se o erro foi para um conceito acima ou abaixo do verdadeiro. O conceito previsto é o de maior probabilidade, sem nenhum limiar ajustado.
+
+Para medir a incerteza, usamos o desvio padrão entre os 5 folds da CV. No teste, calculamos intervalos de confiança de 95\% por bootstrap, com 1000 reamostragens. Para comparar dois modelos, calculamos a diferença de F1 em cada reamostragem (bootstrap pareado). Para os grupos, também calculamos o F1 com as previsões fora do fold na CV do treino, que funcionam como uma segunda amostra.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.85\textwidth]{rl_taxa_erro_por_nota.png}
-\caption{Taxa de erro da Regressão Logística no teste, por faixa de 2,5 pontos da nota original. Os erros se concentram junto aos cortes de 60, 75 e 90.}
+\caption{Taxa de erro da Regressão Logística no teste, por faixa de 2,5 pontos da nota original. Os erros se concentram perto dos cortes de 60, 75 e 90.}
 \label{fig:erro}
 \end{figure*}
 
 \section{5. Evaluation Data}
-\textbf{Dataset:} \emph{Gaming vs Academic Performance} (AIEXPLORER77, Kaggle, versão 2, licença MIT; 8000 estudantes, 14 colunas). \textbf{Teste:} holdout estratificado de 20\% (1600 instâncias, semente 6767), separado antes de qualquer ajuste e usado uma única vez. Os três modelos foram avaliados nas mesmas instâncias. As proporções dos conceitos são as do treino (A 17,2\%, B 21,1\%, C 22,6\%, D 39,1\%). Não há dados de outra origem para testar mudança de distribuição. \textbf{Pré-processamento:} igual ao do treino; o \cod{StandardScaler} é ajustado só no treino.
+Usamos o dataset \emph{Gaming vs Academic Performance} (AIEXPLORER77, Kaggle, versão 2, licença MIT), com 8000 estudantes e 14 colunas. Separamos 20\% para teste (1600 alunos), de forma estratificada e com semente 6767, antes de qualquer ajuste. O teste foi usado uma única vez, no final, e os três modelos foram avaliados nos mesmos alunos. A proporção de cada conceito no teste é a mesma do treino: A 17,2\%, B 21,1\%, C 22,6\% e D 39,1\%. Não temos dados de outra fonte para testar o modelo.
 
 \section{6. Training Data}
-Os 80\% restantes (6400 instâncias). O conceito vem da nota (\cod{grades}), que foi removida dos atributos por ser a origem do alvo. \textbf{Limpeza (regras fixas):} remoção de \cod{student\_id}; \cod{grades} limitada a [0,100] (134 casos); \cod{addiction\_score} limitado a $\geq$0 (107 casos); \cod{stress\_level} ordinal; One-Hot de \cod{gender} e \cod{gaming\_genre}. Não há faltantes nem duplicatas. \textbf{Distribuição no treino:} Female 46,8\%, Male 49,5\%, Other 3,7\%; idade de 16 a 24 anos, com faixas equilibradas; FPS 40,3\%, RPG 29,8\%, Casual 29,9\%.
-\textbf{Limitações:} o dataset é \textbf{sintético} (gerado pelo autor com NumPy/Pandas):
+O treino são os outros 80\% (6400 alunos). Criamos o conceito a partir da nota (\cod{grades}) e tiramos a nota dos atributos, porque ela é a origem do alvo. Também removemos o \cod{student\_id}, limitamos a nota a [0, 100] (134 notas eram maiores que 100), limitamos o \cod{addiction\_score} a valores $\geq$ 0 (107 eram negativos), codificamos o \cod{stress\_level} como 1, 2 e 3 e aplicamos One-Hot em \cod{gender} e \cod{gaming\_genre}. Não havia valores faltantes nem linhas duplicadas.
+
+No treino, 46,8\% são Female, 49,5\% Male e 3,7\% Other. A idade vai de 16 a 24 anos, com as três faixas de tamanho parecido. Quanto ao gênero de jogo, 40,3\% preferem FPS, 29,8\% RPG e 29,9\% Casual.
+
+\subsection{Limitações do dataset}
+Durante o T1, descobrimos que o dataset é sintético: os dados foram gerados pelo autor com NumPy e Pandas. Na EDA encontramos vários sinais disso:
 \begin{itemize}
-\item \cod{addiction\_score}, \cod{device\_usage} e \cod{reaction\_time\_ms} têm correlação de 0,85 a 0,94 (em valor absoluto) com \cod{gaming\_hours};
-\item 42\% dos alunos com A têm nota exatamente 100 (439 já eram 100 e 134 eram maiores e foram limitadas).
+\item \cod{age}, \cod{gaming\_hours}, \cod{study\_hours}, \cod{sleep\_hours}, \cod{attendance} e \cod{social\_activity} têm distribuição praticamente uniforme (curtose perto de $-$1,2). Hábitos de pessoas reais raramente se distribuem assim.
+\item \cod{addiction\_score}, \cod{device\_usage} e \cod{reaction\_time\_ms} parecem ter sido calculados a partir de \cod{gaming\_hours} com um ruído. A correlação deles com \cod{gaming\_hours} vai de 0,85 a 0,94, em valor absoluto.
+\item O \cod{stress\_level} segue uma regra fixa: uma árvore de profundidade 3, usando horas de estudo, sono e jogo, acerta o nível de estresse de 99,95\% dos alunos.
+\item A nota tinha valores impossíveis: 134 acima de 100. O \cod{addiction\_score} também: 107 valores negativos.
+\item 573 alunos têm nota exatamente 100 (439 já tinham esse valor e 134 foram limitados). Eles são 42\% de todos os alunos com A.
+\item Os atributos explicam no máximo 93\% da variação da nota. O resto, cerca de 6 pontos, não é explicado pelos atributos e se comporta como ruído.
 \end{itemize}
-O modelo aprende as regras do gerador, não o comportamento de estudantes reais.
+Por isso, o que o modelo aprende são as regras usadas para gerar os dados, e não necessariamente como estudantes reais se comportam. Nenhum resultado deste trabalho deve ser lido como uma conclusão sobre estudantes de verdade.
 
 \section{7. Quantitative Analyses}
 \subsection{7a. Desempenho}
 
 \begin{table}[h]
 \centering\small
-\caption{Modelos otimizados. CV: média (dp) nos 5 folds. Teste: n=1600, com IC de 95\% por bootstrap.}
+\caption{Modelos otimizados. F1 na CV: média (desvio padrão) nos 5 folds. Teste: 1600 alunos, IC de 95\% por bootstrap.}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lccc}
 \toprule
@@ -105,12 +120,13 @@ SVM (RBF) & 0,775 (0,009) & 0,770 [0,749; 0,791] & 0,950 \\
 \end{tabular}
 \end{table}
 
-\textbf{Empate técnico:} no bootstrap pareado, o IC da diferença de F1 contém o zero em todos os pares (LightGBM $-$ RL: $+$0,004 [$-$0,015; 0,022]). A RL e a SVM fazem a mesma previsão em 97,9\% dos alunos.
-\textbf{A exceção é o conceito A:} lá o LightGBM tem F1 0,848, contra 0,823 da RL. Ele vence a RL em 97,2\% das reamostragens, mas o IC da diferença ainda toca o zero ([$-$0,0005; 0,049]). Se o conceito A fosse prioridade, o LightGBM seria a escolha.
+No bootstrap pareado, o intervalo da diferença de F1 contém o zero em todos os pares. Entre LightGBM e Regressão Logística, por exemplo, a diferença é +0,004, com intervalo de $-$0,015 a 0,022. Por isso tratamos os três como empatados. A Regressão Logística e a SVM dão a mesma previsão para 97,9\% dos alunos.
+
+A maior diferença entre os modelos está no conceito A: o LightGBM tem F1 de 0,848 nesse conceito, e a Regressão Logística, 0,823. O LightGBM foi melhor em 97,2\% das reamostragens, mas o intervalo da diferença ainda inclui o zero ($-$0,0005 a 0,049). Se acertar o conceito A for o mais importante, o LightGBM é uma opção melhor.
 
 \begin{table}[h]
 \centering\small
-\caption{Regressão Logística por conceito (teste).}
+\caption{Regressão Logística por conceito, no teste. Acima e abaixo: número de alunos previstos com um conceito melhor ou pior que o verdadeiro.}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccccc}
 \toprule
@@ -124,19 +140,13 @@ D & 626 & 0,893 & 0,896 & 0,895 & 65 & -- \\
 \end{tabular}
 \end{table}
 
+C é o conceito com mais erros, seguido de B. Dos 332 erros, só 6 não são entre conceitos vizinhos. A Figura~\ref{fig:erro} mostra onde os erros acontecem: 43\% dos alunos do teste estão a menos de 5 pontos de um corte, e eles concentram 73,5\% dos erros. A menos de 2,5 pontos do corte, o modelo erra 42,8\% das vezes. A mais de 15 pontos, erra 0,7\%. Como B e C são faixas de 15 pontos, nenhum aluno desses conceitos fica a mais de 7,5 pontos de um corte.
 
-\textbf{Os erros estão perto dos cortes} (Figura~\ref{fig:erro}):
-\begin{itemize}
-\item só 6 dos 332 erros não são entre conceitos vizinhos;
-\item os alunos a menos de 5 pontos de um corte são 43\% do teste, mas concentram \textbf{73,5\% dos erros};
-\item a taxa de erro é de 42,8\% a menos de 2,5 pontos do corte e de 0,7\% acima de 15 pontos;
-\item nenhum aluno de B ou C está a mais de 7,5 pontos de um corte, por isso eles são os conceitos mais difíceis.
-\end{itemize}
-Os alunos errados são ``confusos'': os de C previstos como B estudam 6,5 h/dia, mais perto da média dos B (7,1 h) que da dos C (5,2 h).
+Os alunos que o modelo erra têm atributos parecidos com os do conceito vizinho. Por exemplo, os alunos de C previstos como B estudam em média 6,5 h por dia. Os alunos de B que o modelo acerta estudam 7,1 h, e os de C, 5,2 h.
 
 \begin{table}[h]
 \centering\small
-\caption{Regressão Logística por grupo. F1 macro no teste [IC 95\%] e F1 nas previsões fora do fold na CV do treino.}
+\caption{Regressão Logística por grupo: F1 macro no teste [IC 95\%] e F1 com as previsões fora do fold na CV do treino.}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{llccc}
 \toprule
@@ -157,12 +167,12 @@ G.$\times$I. & F / 22--24 & 254 & 0,738 [0,678; 0,789] & 0,763 \\
 \end{tabular}
 \end{table}
 
-\textbf{Diferenças pequenas entre grupos.} Gênero e gênero de jogo não mostram diferença que se repita: no teste, RPG é o pior gênero de jogo, mas na CV o pior é FPS, e Female e Male empatam nas duas amostras. A faixa \textbf{22--24 é a pior nas duas amostras}, mas na CV a diferença é pequena (0,763, contra 0,768 e 0,785) e o IC da diferença para as outras faixas contém o zero ([$-$0,038; 0,008]). Não há evidência firme, mas uma desvantagem pequena para essa faixa não pode ser descartada. Nenhum grupo com mais de 50 alunos é sistematicamente previsto acima ou abaixo (de 7\% a 14\% em cada direção). O grupo \emph{Other} é pequeno demais para conclusões. A tabela completa, com todos os cruzamentos, está em \cod{resultados\_t2/tabelas/}.
+Por gênero, Female e Male tiveram o mesmo F1 no teste e valores próximos na CV. Por gênero de jogo, o pior foi RPG no teste e FPS na CV, então essa diferença não se repetiu. A faixa de 22 a 24 anos foi a pior nas duas amostras. Na CV, porém, a diferença para as outras faixas é pequena, e o intervalo da diferença contém o zero ($-$0,038 a 0,008). Não temos evidência suficiente para dizer que o modelo é pior para essa faixa, mas também não podemos descartar. Nos grupos com mais de 50 alunos, a proporção de previsões acima ou abaixo do conceito verdadeiro ficou entre 7\% e 14\%. O grupo Other tem só 57 alunos no teste, pouco para tirar conclusões. A tabela com todos os cruzamentos está em \cod{resultados\_t2/tabelas/}.
 
-\textbf{Teto de desempenho.} Os atributos explicam 90,8\% (regressão linear) a 93,1\% (LightGBM) da variação da nota. O resto (desvio de 5,6 a 6,6 pontos) se comporta como ruído. Um oráculo que conhece exatamente a parte explicada da nota atinge F1 0,753 a 0,777. Os três modelos (0,770 a 0,778) já estão no teto: por isso a otimização rendeu pouco.
+Para saber até onde o desempenho poderia chegar, fizemos uma regressão da nota a partir dos atributos. Ela explica 90,8\% da variação da nota (regressão linear) ou 93,1\% (LightGBM). O resto, de 5,6 a 6,6 pontos, não é explicado por nenhum atributo. Simulamos um modelo que acerta perfeitamente a parte explicada da nota, e ele chegou a um F1 entre 0,753 e 0,777. Nossos três modelos ficaram entre 0,770 e 0,778, ou seja, já estão nesse limite. Por isso a otimização trouxe tão pouco ganho.
 
 \subsection{7b. Interpretabilidade}
-Usamos os coeficientes da RL (atributos padronizados) e a importância por permutação no teste: a queda do F1 em 30 embaralhamentos, com o One-Hot embaralhado junto.
+Usamos dois métodos: os coeficientes da Regressão Logística (com atributos padronizados) e a importância por permutação no teste. Nesta última, embaralhamos os valores de um atributo entre os alunos e medimos quanto o F1 cai, repetindo 30 vezes. As colunas do One-Hot de um mesmo atributo foram embaralhadas juntas.
 
 \begin{figure}[h]
 \centering
@@ -170,43 +180,37 @@ Usamos os coeficientes da RL (atributos padronizados) e a importância por permu
 \caption{Importância por permutação (Regressão Logística, teste).}
 \end{figure}
 
-\begin{itemize}
-\item \textbf{Quatro atributos decidem.} Ao embaralhar cada um, o F1 cai: \cod{study\_hours} 0,430, \cod{gaming\_hours} 0,316, \cod{sleep\_hours} 0,131 e \cod{attendance} 0,067. Os demais ficam perto de zero. Mais estudo, sono e frequência levam a A; mais jogo leva a D. Retirar \cod{age}, \cod{social\_activity}, \cod{gender} e \cod{gaming\_genre} não muda o F1 na CV (de 0,7722 para 0,7730).
-\item \textbf{Motivos certos?} Dentro do dataset, sim: os efeitos têm a direção esperada. \cod{study\_hours} e \cod{gaming\_hours} são os mais ligados à nota na EDA (correlação de 0,73 e $-$0,56). \cod{sleep\_hours} e \cod{attendance} têm correlação menor (0,25 e 0,13), mas são independentes dos outros atributos e por isso trazem informação nova. Não há atalho por atributo sensível: gênero e idade têm coeficientes perto de zero, e nenhum outro atributo funciona como proxy deles (correlação máxima de 0,023).
-\item \textbf{Inesperado 1:} \cod{addiction\_score}, \cod{device\_usage} e \cod{reaction\_time\_ms} têm correlação de $\sim$0,5 com a nota, mas são ignorados. São redundantes com \cod{gaming\_hours}.
-\item \textbf{Inesperado 2:} o estresse explica 24,5\% da nota sozinho, mas só acrescenta 0,3 ponto de $R^2$ depois de estudo e jogo. Parece um efeito indireto desses hábitos.
-\end{itemize}
+Quatro atributos fazem quase todo o trabalho. Ao embaralhar cada um, o F1 cai 0,430 (\cod{study\_hours}), 0,316 (\cod{gaming\_hours}), 0,131 (\cod{sleep\_hours}) e 0,067 (\cod{attendance}). Para os outros atributos, a queda fica perto de zero. Pelos coeficientes, mais horas de estudo, mais horas de sono e mais frequência aumentam a chance de A, e mais horas de jogo aumentam a chance de D.
+
+\cod{age}, \cod{social\_activity}, \cod{gender} e \cod{gaming\_genre} não tiveram importância, como a EDA já indicava. Treinando o modelo sem eles, o F1 na CV foi de 0,7722 para 0,7730, ou seja, não mudou. Também verificamos se algum outro atributo carrega informação de gênero ou idade (um atributo proxy): a maior correlação encontrada foi 0,023.
+
+\cod{addiction\_score}, \cod{device\_usage} e \cod{reaction\_time\_ms} têm correlação de cerca de 0,5 com a nota, mas o modelo quase não os usa. Isso acontece porque eles repetem a informação de \cod{gaming\_hours} (seção 6). O mesmo vale para o \cod{stress\_level}: sozinho, ele explica 24,5\% da variação da nota, mas, depois de estudo e jogo, acrescenta só 0,3 ponto percentual. A EDA mostrou que ele é gerado por uma regra a partir de estudo, sono e jogo.
 
 \section{8. Ethical Considerations}
-\begin{itemize}
-\item \textbf{Dados sensíveis:} o modelo recebe gênero e idade. Os dados são sintéticos e não identificam ninguém. Como esses atributos não ajudam no desempenho, recomendamos removê-los numa próxima versão.
-\item \textbf{Impacto:} a área é de alto impacto (educação). Prever abaixo do verdadeiro pode rotular um aluno; prever acima pode deixar sem apoio quem precisa. Os erros se concentram justamente perto dos cortes.
-\item \textbf{Mitigações:} avaliação desagregada com ICs e conferência numa segunda amostra; análise da direção do erro por grupo; interpretação explícita; separação rigorosa entre treino e teste.
-\item \textbf{Riscos:} leitura causal indevida (``jogos causam notas baixas''), que pode estigmatizar quem joga; tratar resultados sintéticos como reais; decisões automáticas perto dos cortes, onde o modelo acerta pouco mais que um sorteio. A magnitude desses danos num uso real não pode ser estimada com dados sintéticos.
-\item \textbf{Usos problemáticos:} triagem, seleção ou reprovação de estudantes; vigilância de hábitos (sono, jogo).
-\end{itemize}
+O modelo recebe gênero e idade, mas não usa essa informação: os coeficientes são praticamente zero, e removê-los não muda o F1. Numa próxima versão, eles podem ser retirados. Os dados são sintéticos e não identificam ninguém.
+
+Prever o desempenho de estudantes é sensível. Um erro para baixo pode rotular um aluno, e um erro para cima pode fazer alguém deixar de receber ajuda. No nosso modelo, os erros se concentram nos alunos perto dos cortes, justamente onde a decisão mais pesa. Também existe o risco de alguém ler os coeficientes como causa, por exemplo, "jogar causa notas baixas". Os dados não permitem essa conclusão.
+
+O que fizemos para reduzir esses riscos: avaliamos o modelo por grupo, com intervalos de confiança e uma segunda amostra; olhamos se algum grupo recebe mais previsões para cima ou para baixo; verificamos atributos proxy; e mantivemos o teste separado até o final.
 
 \section{9. Caveats and Recommendations}
 \begin{itemize}
-\item \textbf{O teto vem dos dados} (F1 $\sim$0,78). Só novos atributos, que expliquem a parte da nota tratada como ruído, melhorariam o desempenho; trocar de modelo não.
-\item \textbf{Use a probabilidade:} nos erros, a probabilidade média do conceito escolhido é 0,67, contra 0,83 nos acertos. Previsões com probabilidade baixa indicam aluno perto de um corte e pedem revisão humana.
-\item \textbf{Conceito A:} o LightGBM pode ser preferível se esse conceito for prioritário.
-\item \textbf{Ordem dos conceitos:} o modelo não usa a ordem entre A, B, C e D. Uma abordagem ordinal, ou uma regressão da nota seguida dos cortes, é a próxima investigação sugerida.
-\item \textbf{Antes de qualquer uso real:} retreinar com dados reais e representativos da população-alvo; repetir a avaliação por grupo, com grupos \emph{Other} maiores e atenção à faixa 22--24; monitorar a deriva dos atributos e o F1 por conceito.
-\item \textbf{Reprodutibilidade:} a busca pode mudar com as versões das bibliotecas, como aconteceu com o LightGBM. As versões estão fixadas em \cod{jupyter.sh}, com semente 6767.
+\item O F1 ficou perto de 0,78 nos três modelos, e a análise do teto indica que esse é o limite com estes atributos. Para melhorar, seriam necessários atributos que expliquem a parte da nota que hoje parece ruído.
+\item Quando o modelo erra, a probabilidade do conceito escolhido é, em média, 0,67. Quando acerta, é 0,83. Uma probabilidade baixa é um sinal de que a previsão é menos confiável.
+\item Se acertar o conceito A for prioridade, vale considerar o LightGBM.
+\item O modelo trata A, B, C e D como categorias sem ordem. Não testamos abordagens que usem essa ordem.
+\item Antes de qualquer uso com estudantes reais, seria preciso treinar de novo com dados reais e refazer a avaliação por grupo, com mais alunos no grupo Other e atenção à faixa de 22 a 24 anos.
+\item O resultado da busca de hiperparâmetros pode mudar com a versão das bibliotecas, como vimos no LightGBM. As versões estão fixadas no \cod{jupyter.sh}, com semente 6767.
 \end{itemize}
 
 \section{Link para o repositório}
 \url{https://github.com/elPedr0n/gaming-academic-performance-ml}
-\begin{itemize}
-\item \textbf{T1:} \cod{Trabalho\_Machine\_Learning.ipynb} e a pasta \cod{eda/}.
-\item \textbf{T2:} \cod{T2\_Otimizacao.ipynb}, com as saídas salvas.
-\item \textbf{Figuras e tabelas:} \cod{resultados\_t2/figuras/} e \cod{resultados\_t2/tabelas/}.
-\end{itemize}
 
-\textbf{Atualização:} versão 1.0 (novembro de 2026), revisada pelo grupo. Revisar a cada retreinamento ou mudança de dados.
+O T1 está em \cod{Trabalho\_Machine\_Learning.ipynb} e na pasta \cod{eda/}. O T2 está em \cod{T2\_Otimizacao.ipynb}, com as saídas salvas. As figuras e tabelas ficam em \cod{resultados\_t2/figuras/} e \cod{resultados\_t2/tabelas/}.
 
-\textbf{Uso de IA Generativa:} utilizamos o Claude (Anthropic) como apoio para executar o notebook, analisar os resultados e redigir partes deste documento. Todas as decisões e resultados foram revisados e validados pelos membros do grupo.
+Versão 1.0, novembro de 2026, revisada pelo grupo. Deve ser atualizada se o modelo for treinado de novo ou se os dados mudarem.
+
+\textbf{Uso de IA generativa.} Usamos o Claude (Anthropic) como apoio para executar o notebook, analisar os resultados e redigir partes deste documento. Todas as decisões e resultados foram revisados pelos membros do grupo.
 
 \section{Referências}
 {\small
