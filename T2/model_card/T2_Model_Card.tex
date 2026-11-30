@@ -167,7 +167,7 @@ G.$\times$I. & F / 22--24 & 254 & 0,738 [0,678; 0,789] & 0,763 \\
 \end{tabular}
 \end{table}
 
-Por gênero, Female e Male tiveram o mesmo F1 no teste e valores próximos na CV. Por gênero de jogo, o pior foi RPG no teste e FPS na CV, então essa diferença não se repetiu. A faixa de 22 a 24 anos foi a pior nas duas amostras. Na CV, porém, a diferença para as outras faixas é pequena, e o intervalo da diferença contém o zero ($-$0,038 a 0,008). Não temos evidência suficiente para dizer que o modelo é pior para essa faixa, mas também não podemos descartar. Nos grupos com mais de 50 alunos, a proporção de previsões acima ou abaixo do conceito verdadeiro ficou entre 7\% e 14\%. O grupo Other tem só 57 alunos no teste, pouco para tirar conclusões. A tabela com todos os cruzamentos está em \cod{resultados\_t2/tabelas/}.
+Por gênero, Female e Male tiveram o mesmo F1 no teste e valores próximos na CV. Por gênero de jogo, o pior foi RPG no teste e FPS na CV, então essa diferença não se repetiu. A faixa de 22 a 24 anos foi a pior nas duas amostras. Na CV, porém, a diferença para as outras faixas é pequena, e o intervalo da diferença contém o zero ($-$0,038 a 0,008). Não temos evidência suficiente para dizer que o modelo é pior para essa faixa, mas também não podemos descartar. Nos grupos com mais de 50 alunos, a proporção de previsões acima ou abaixo do conceito verdadeiro ficou entre 7\% e 14\%. O grupo Other tem só 57 alunos no teste, pouco para tirar conclusões. A tabela com todos os cruzamentos está em \cod{T2/resultados\_t2/tabelas/}.
 
 Para saber até onde o desempenho poderia chegar, fizemos uma regressão da nota a partir dos atributos. Ela explica 90,8\% da variação da nota (regressão linear) ou 93,1\% (LightGBM). O resto, de 5,6 a 6,6 pontos, não é explicado por nenhum atributo. Simulamos um modelo que acerta perfeitamente a parte explicada da nota, e ele chegou a um F1 entre 0,753 e 0,777. Nossos três modelos ficaram entre 0,770 e 0,778, ou seja, já estão nesse limite. Por isso a otimização trouxe tão pouco ganho.
 
@@ -206,7 +206,7 @@ O que fizemos para reduzir esses riscos: avaliamos o modelo por grupo, com inter
 \section{Link para o repositório}
 \url{https://github.com/elPedr0n/gaming-academic-performance-ml}
 
-O T1 está em \cod{Trabalho\_Machine\_Learning.ipynb} e na pasta \cod{eda/}. O T2 está em \cod{T2\_Otimizacao.ipynb}, com as saídas salvas. As figuras e tabelas ficam em \cod{resultados\_t2/figuras/} e \cod{resultados\_t2/tabelas/}.
+O T1 está na pasta \cod{T1/} (notebook e EDA). O T2 está em \cod{T2/T2\_Otimizacao.ipynb}, com as saídas salvas. As figuras e tabelas ficam em \cod{T2/resultados\_t2/}, e os dados, em \cod{data/}.
 
 Versão 1.0, novembro de 2026, revisada pelo grupo. Deve ser atualizada se o modelo for treinado de novo ou se os dados mudarem.
 
