@@ -1,5 +1,5 @@
 # Gera as figuras e as estatisticas da EDA do dataset pos-processamento.
-# Uso: python eda/gerar_eda.py  (a partir da raiz do repositorio)
+# Uso: .venv/bin/python T1/eda/gerar_eda.py  (os caminhos sao relativos ao script, roda de qualquer pasta)
 import json
 from pathlib import Path
 
@@ -15,8 +15,9 @@ from sklearn.feature_selection import mutual_info_classif
 from sklearn.preprocessing import StandardScaler
 
 SEED = 6767
-RAIZ = Path(__file__).resolve().parent.parent
-FIGS = RAIZ / 'eda' / 'figs'
+PASTA_EDA = Path(__file__).resolve().parent              # T1/eda
+DADOS = PASTA_EDA.parent.parent / 'data'               # <raiz>/data
+FIGS = PASTA_EDA / 'figs'
 FIGS.mkdir(parents=True, exist_ok=True)
 
 # Paleta: rampa ordinal azul (D claro -> A escuro), validada para leitura em fundo claro
@@ -43,8 +44,8 @@ def salvar(fig, nome):
 # ---------------------------------------------------------------------------
 # Dados: bruto (para contexto) e pos-processamento (estado final)
 # ---------------------------------------------------------------------------
-bruto = pd.read_csv(RAIZ / 'Gaming_Academic_Performance_updated.csv')
-df = pd.read_csv(RAIZ / 'Gaming_Academic_Performance_limpo.csv')
+bruto = pd.read_csv(DADOS / 'Gaming_Academic_Performance_updated.csv')
+df = pd.read_csv(DADOS / 'Gaming_Academic_Performance_limpo.csv')
 df['conceito'] = pd.Categorical(df['conceito'], categories=CONCEITOS, ordered=True)
 y_ord = df['conceito'].map({'D': 1, 'C': 2, 'B': 3, 'A': 4}).astype(int)
 
@@ -390,5 +391,5 @@ lin = LinearRegression().fit(X, g)
 R['r2_linear_nota'] = round(float(lin.score(X, g)), 4)
 R['r2_linear_nota_sem_saturadas'] = round(float(LinearRegression().fit(X[g < 100], g[g < 100]).score(X[g < 100], g[g < 100])), 4)
 
-(RAIZ / 'eda' / 'resultados_eda.json').write_text(json.dumps(R, indent=2, ensure_ascii=False, default=str), encoding='utf-8')
+(PASTA_EDA / 'resultados_eda.json').write_text(json.dumps(R, indent=2, ensure_ascii=False, default=str), encoding='utf-8')
 print(json.dumps(R, indent=1, ensure_ascii=False, default=str))
